@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>zh_CN</string>
+  <key>CFBundleDisplayName</key>
+  <string>果实桌面</string>
+  <key>CFBundleExecutable</key>
+  <string>FruitDesktop</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
+  <key>CFBundleIdentifier</key>
+  <string>cn.workbuddy.fruitdesktop</string>
+  <key>CFBundleName</key>
+  <string>果实桌面</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>1.5</string>
+  <key>CFBundleVersion</key>
+  <string>6</string>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.productivity</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>12.0</string>
+  <key>LSMultipleInstancesProhibited</key>
+  <true/>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSPrincipalClass</key>
+  <string>NSApplication</string>
+  <key>NSSupportsAutomaticTermination</key>
+  <false/>
+  <key>NSSupportsSuddenTermination</key>
+  <false/>
+  <key>NSHumanReadableCopyright</key>
+  <string>Fruit Desktop · macOS native launcher</string>
+  <key>NSDesktopFolderUsageDescription</key>
+  <string>读取「桌面」文件夹里的真实文件与图片，同步显示为果实桌面上的图标；也用于扫描本机应用与提取真实图标。</string>
+  <key>NSPicturesFolderUsageDescription</key>
+  <string>读取系统当前桌面壁纸图片，让果实桌面背景与 macOS 桌面保持一致。</string>
+  <key>NSCalendarsUsageDescription</key>
+  <string>读取未来一周的真实日程，把日历事件挂在对应的应用果实上。</string>
+  <key>NSCalendarsFullAccessUsageDescription</key>
+  <string>读取未来一周的真实日程，把日历事件挂在对应的应用果实上。</string>
+  <key>NSRemindersUsageDescription</key>
+  <string>读取未完成的提醒事项，把真实待办显示在果实桌面。</string>
+  <key>NSRemindersFullAccessUsageDescription</key>
+  <string>读取未完成的提醒事项，把真实待办显示在果实桌面。</string>
+  <key>NSMessagesUsageDescription</key>
+  <string>读取本机信息 App 的真实短信与 iMessage，用于果实上的消息气泡和未读角标。</string>
+</dict>
+</plist>

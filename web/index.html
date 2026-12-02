@@ -1,0 +1,3264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>果实桌面 · 3D 立体空间 · iPhone 18 Pro</title>
+<style>
+  :root{
+    --page:#f6f7f3; --ink:#1e2a24; --muted:#7b8a80; --line:#e7ece5;
+    --card:#ffffff; --accent:#4d8b61; --accent-soft:#eaf3ec;
+    --shadow:0 10px 34px rgba(35,58,42,.07);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:radial-gradient(1100px 620px at 18% -8%,#ffffff 0%,rgba(255,255,255,0) 70%),
+               radial-gradient(900px 700px at 92% 18%,#eaf2e7 0%,rgba(234,242,231,0) 72%),var(--page);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:38px 24px 60px;}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid #d8e9da;padding:5px 11px;border-radius:100px;}
+  header h1{font-size:30px;font-weight:600;letter-spacing:-.6px;margin:14px 0 8px;}
+  header p{margin:0;color:var(--muted);font-size:13px;line-height:1.75;max-width:700px;}
+  .specs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .specs span{font-size:11px;color:#667a6c;background:#fff;border:1px solid var(--line);padding:4px 10px;border-radius:8px;}
+  .layout{display:flex;gap:40px;margin-top:34px;align-items:flex-start;flex-wrap:wrap;}
+
+  .phone{
+    position:relative;width:396px;flex:0 0 396px;padding:12px;border-radius:60px;
+    background:linear-gradient(135deg,#d9ded9 0%,#9aa39c 18%,#eef1ed 38%,#8e978f 62%,#d5dad4 84%,#a9b1a9 100%);
+    box-shadow:0 30px 60px rgba(31,48,36,.20),0 4px 12px rgba(31,48,36,.10),inset 0 0 0 1px rgba(255,255,255,.55);
+  }
+  .phone::before,.phone::after{content:"";position:absolute;left:-3px;width:3px;border-radius:3px 0 0 3px;background:linear-gradient(90deg,#8d968e,#c9d0c8);}
+  .phone::before{top:168px;height:32px;}
+  .phone::after{top:214px;height:60px;}
+  .side{position:absolute;right:-3px;top:238px;width:3px;height:86px;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#c9d0c8,#8d968e);}
+  .screen{position:relative;width:100%;aspect-ratio:402/874;border-radius:49px;overflow:hidden;background:#dcebf0;box-shadow:inset 0 0 0 1.5px rgba(20,30,22,.5);}
+  canvas#scene{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;}
+  canvas#scene:active{cursor:grabbing;}
+
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:116px;height:33px;border-radius:20px;background:#0c0f0d;z-index:11;display:flex;align-items:center;justify-content:flex-end;padding-right:13px;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .island i{width:9px;height:9px;border-radius:50%;background:#171d2b;box-shadow:inset 0 0 0 1px rgba(90,110,150,.35);}
+  .island i.dot{width:5px;height:5px;background:#101a12;}
+  .statusbar{position:absolute;top:0;left:0;right:0;height:56px;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:space-between;padding:0 27px;font-size:13px;font-weight:600;color:#20362a;letter-spacing:.2px;}
+  .widget{
+    position:absolute;top:86px;left:18px;width:160px;z-index:4;pointer-events:none;
+    background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.72);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-radius:18px;padding:12px 14px;box-shadow:0 8px 22px rgba(45,75,50,.10);
+  }
+  .widget .date{font-size:11px;color:#617a68;letter-spacing:.5px;}
+  .widget .temp{font-size:27px;font-weight:500;line-height:1.25;letter-spacing:-1px;color:#22382b;}
+  .widget .note{font-size:11px;color:#6c8272;margin-top:2px;}
+  .widget .sun{position:absolute;right:13px;top:14px;width:26px;height:26px;}
+  .dock{
+    position:absolute;bottom:34px;left:20px;right:20px;height:76px;z-index:5;
+    display:flex;align-items:center;justify-content:space-around;padding:0 10px;
+    border-radius:26px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.65);
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    box-shadow:0 10px 26px rgba(40,70,45,.14),inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .dock button{
+    width:52px;height:52px;border-radius:16px;border:1px solid rgba(255,255,255,.75);
+    background:linear-gradient(150deg,var(--c1),var(--c2));font-size:22px;line-height:1;color:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 5px 12px rgba(35,60,40,.18),inset 0 1px 2px rgba(255,255,255,.55);transition:transform .18s ease;
+  }
+  .dock button img{width:100%;height:100%;object-fit:cover;border-radius:15px;display:block;}
+  .dock button:hover{transform:translateY(-4px) scale(1.06);}
+  .homebar{position:absolute;bottom:11px;left:50%;transform:translateX(-50%);width:126px;height:5px;border-radius:5px;background:rgba(30,48,36,.5);z-index:6;}
+  .toast{
+    position:absolute;top:62px;left:50%;transform:translateX(-50%) translateY(-10px);opacity:0;transition:.28s cubic-bezier(.2,.8,.3,1);
+    background:rgba(28,44,33,.88);color:#fff;padding:9px 16px;border-radius:100px;font-size:12px;
+    z-index:12;pointer-events:none;white-space:nowrap;box-shadow:0 8px 22px rgba(20,40,25,.25);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .notice{
+    position:absolute;left:18px;top:150px;width:264px;z-index:7;
+    display:flex;gap:8px;align-items:flex-start;padding:9px 10px;
+    border-radius:17px;background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.95);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    box-shadow:0 12px 30px rgba(25,50,30,.20),inset 0 1px 0 rgba(255,255,255,.9);
+    opacity:0;transform:translateY(-8px) scale(.94);pointer-events:none;
+    transition:opacity .12s ease,transform .18s cubic-bezier(.2,.9,.3,1),left .16s linear,top .16s linear;
+  }
+  .notice.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;cursor:pointer;}
+  .notice::after{
+    content:"";position:absolute;left:26px;bottom:-7px;width:13px;height:13px;
+    background:rgba(255,255,255,.92);border-right:1px solid rgba(255,255,255,.95);
+    border-bottom:1px solid rgba(255,255,255,.95);transform:rotate(45deg);border-radius:0 0 3px 0;
+  }
+  .notice img{width:38px;height:38px;border-radius:10px;flex:0 0 38px;box-shadow:0 2px 6px rgba(0,0,0,.14);}
+  .notice .nb{min-width:0;flex:1;}
+  .notice .nh{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-right:16px;}
+  .notice .nh b{font-size:12px;color:#22382b;font-weight:600;white-space:nowrap;}
+  .notice .nh span{color:#93a296;font-size:10px;white-space:nowrap;}
+  .notice .nclose{
+    position:absolute;right:7px;top:6px;width:18px;height:18px;line-height:17px;text-align:center;
+    border-radius:50%;font-style:normal;font-size:14px;color:#8a9b8e;cursor:pointer;
+  }
+  .notice .nclose:hover{background:rgba(60,90,70,.12);color:#3b5543;}
+  .notice .nmore{font-size:10px;color:#7f9a88;margin-top:5px;}
+  .notice .nt{
+    font-size:11px;color:#4b6252;line-height:1.45;margin-top:3px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+
+  /* 授权状态常驻提示：消息读不到时一眼能看出原因，而不是一闪而过的 toast */
+  .accessbar{
+    position:absolute;left:16px;top:52px;width:282px;z-index:11;display:none;
+    padding:12px 13px;border-radius:15px;
+    background:rgba(255,247,229,.95);border:1px solid rgba(232,175,80,.62);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    box-shadow:0 12px 28px rgba(120,80,20,.18);
+    color:#6b4a12;font-size:11.5px;line-height:1.55;
+  }
+  .accessbar.show{display:block;}
+  .accessbar b{display:block;font-size:12.5px;color:#7a4a08;margin-bottom:4px;}
+  .accessbar .row{display:flex;gap:7px;margin-top:10px;}
+  .accessbar button{
+    flex:1;border:0;border-radius:9px;padding:7px 8px;font-size:11px;cursor:pointer;
+    background:#e39a32;color:#fff;font-weight:600;
+  }
+  .accessbar button.ghost{background:rgba(120,90,40,.12);color:#6b4a12;font-weight:500;}
+
+  .applayer{
+    position:absolute;inset:0;z-index:9;border-radius:49px;overflow:hidden;
+    background:linear-gradient(170deg,#f8fbf7 0%,#eaf3ea 100%);
+    opacity:0;transform:scale(.86);pointer-events:none;transform-origin:var(--ox,50%) var(--oy,70%);
+    transition:opacity .28s ease,transform .4s cubic-bezier(.2,.9,.3,1);
+    display:flex;flex-direction:column;
+  }
+  .applayer.open{opacity:1;transform:none;pointer-events:auto;}
+  .app-statusbar{height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;padding:0 27px;font-size:13px;font-weight:600;color:#20362a;}
+  .app-top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:2px 18px 10px;}
+  .app-top button{font:inherit;font-size:12px;border:0;background:rgba(255,255,255,.8);color:#3f7a53;border-radius:100px;padding:7px 13px;cursor:pointer;box-shadow:0 2px 8px rgba(40,70,45,.08);}
+  .app-top button:hover{background:#fff;}
+  .app-crumb{font-size:11.5px;color:#7d9284;}
+  .app-hero{text-align:center;padding:4px 0 14px;flex:0 0 auto;}
+  .app-hero img{width:72px;height:72px;border-radius:17px;box-shadow:0 8px 20px rgba(35,60,40,.18);}
+  .app-hero h3{margin:10px 0 3px;font-size:19px;font-weight:600;letter-spacing:-.3px;}
+  .app-hero p{margin:0;font-size:11.5px;color:#83978a;}
+  .app-content{flex:1;overflow:auto;padding:2px 16px 12px;-webkit-overflow-scrolling:touch;}
+  .msg-card{background:#fff;border:1px solid #e9efe8;border-radius:16px;padding:12px 13px;margin-bottom:9px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 4px 12px rgba(40,70,45,.05);}
+  .msg-av{width:34px;height:34px;border-radius:11px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;}
+  .msg-main{flex:1;min-width:0;}
+  .msg-main .mh{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600;color:#26382c;}
+  .msg-main .mh span{font-size:10px;color:#9aab9e;font-weight:400;white-space:nowrap;}
+  .msg-main p{margin:3px 0 0;font-size:11.5px;color:#607565;line-height:1.5;}
+  .empty-card{background:#fff;border:1px dashed #dbe7dc;border-radius:16px;padding:22px 16px;text-align:center;color:#8ba092;font-size:12px;line-height:1.8;}
+  .empty-card b{display:block;color:#4c6554;font-size:13px;font-weight:600;margin-bottom:4px;}
+  .app-foot{flex:0 0 auto;text-align:center;font-size:10.5px;color:#9aab9e;padding:6px 0 24px;}
+  .app-home{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:126px;height:5px;border-radius:5px;background:rgba(30,48,36,.42);z-index:2;}
+  .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:14px;}
+  .chip{
+    font:inherit;font-size:11px;border:1px solid var(--line);background:#fbfcfa;color:#4a5f50;
+    border-radius:9px;padding:6px 8px;cursor:pointer;text-align:left;
+    display:flex;justify-content:space-between;align-items:center;gap:4px;transition:.16s;
+  }
+  .chip:hover{background:var(--accent-soft);border-color:#bcd8c1;color:var(--accent);}
+  .chip i{font-style:normal;background:#e8574a;color:#fff;border-radius:100px;min-width:16px;text-align:center;font-size:9.5px;line-height:15px;padding:0 4px;}
+  .src-badge{display:inline-block;vertical-align:1px;background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:600;border-radius:100px;padding:2px 8px;margin-left:6px;}
+
+  .panel{flex:1;min-width:300px;padding-top:6px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow);}
+  .card h2{font-size:11px;margin:0 0 16px;color:#8a9a8e;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;}
+  .hint{font-size:12px;color:var(--muted);line-height:1.9;margin:0;}
+  .hint b{color:var(--ink);font-weight:600;}
+  kbd{font-family:inherit;font-size:11px;background:#f1f5f0;border:1px solid #e2eae1;border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:#55705c;}
+  .row{display:flex;gap:8px;flex-wrap:wrap;}
+  button.act{font:inherit;font-size:12px;padding:10px 13px;border:1px solid var(--line);background:#fbfcfa;color:#3c5343;border-radius:11px;cursor:pointer;transition:.16s;flex:1;min-width:96px;}
+  button.act:hover{background:var(--accent-soft);border-color:#bcd8c1;color:var(--accent);transform:translateY(-1px);}
+  button.act.on{background:var(--accent-soft);border-color:#bcd8c1;color:var(--accent);}
+  .slider{margin:0 0 16px;}
+  .slider:last-child{margin-bottom:0;}
+  .slider label{display:flex;justify-content:space-between;font-size:12px;color:#4a5f50;margin-bottom:9px;}
+  .slider label span{font-family:ui-monospace,Consolas,monospace;color:var(--accent);}
+  input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;}
+  .switch{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#3c5343;padding:8px 0;}
+  .switch + .switch{border-top:1px solid #f0f3ee;}
+  .toggle{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:#d9e0d8;position:relative;cursor:pointer;transition:.22s;flex:0 0 44px;margin:0;}
+  .toggle:checked{background:#5b9a68;}
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.22);transition:.22s;}
+  .toggle:checked::after{transform:translateX(18px);}
+  .sub{font-size:11.5px;color:#8a9a8e;line-height:1.75;margin:12px 0 0;}
+  code{background:#eef4ee;padding:1px 5px;border-radius:5px;font-size:11px;color:#416a4c;}
+  .readout{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#3f7250;line-height:2;background:#f6f9f5;border:1px solid #e9f0e7;border-radius:12px;padding:12px 14px;word-break:break-all;}
+  .readout .dim{color:#9aa9a0;}
+  .legend{font-size:12px;color:var(--muted);line-height:2;margin:0;}
+  .legend b{color:var(--ink);font-weight:600;}
+  footer{margin-top:26px;font-size:11.5px;color:#9aaa9d;}
+  /* ===== macOS 桌面模式：全屏覆盖、菜单栏、Dock、窗口、偏好设置 ===== */
+  html,body{height:100%;overflow:hidden;background:#122018;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",system-ui,sans-serif;}
+  .wrap{max-width:none;margin:0;padding:0;height:100vh;}
+  header,footer,.side,.phone::before,.phone::after,.statusbar,.island,.homebar{display:none!important;}
+  .layout{display:block;margin:0;gap:0;}
+  .phone{position:fixed;inset:0;width:auto;height:auto;flex:none;padding:0;border-radius:0;background:none;box-shadow:none;}
+  .screen{width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none;background:#cfe3ea;}
+  canvas#scene{cursor:default;}
+
+  .menubar{
+    position:absolute;top:0;left:0;right:0;height:30px;z-index:14;
+    display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:16px;
+    background:rgba(248,251,247,.60);border-bottom:1px solid rgba(255,255,255,.38);
+    -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);
+    font-size:12.5px;color:#1f2c24;user-select:none;
+  }
+  .menubar .left,.menubar .right{display:flex;align-items:center;gap:17px;}
+  .menubar .right{gap:13px;font-variant-numeric:tabular-nums;}
+  .menubar b{font-weight:600;}
+  .menubar .mi{cursor:pointer;padding:2px 5px;border-radius:5px;color:#26362b;opacity:.9;}
+  .menubar .mi:hover{background:rgba(80,135,95,.18);opacity:1;}
+  .menubar .glyph{font-size:12px;opacity:.75;}
+  .menu-pop{
+    position:absolute;top:31px;left:112px;z-index:24;min-width:236px;padding:6px;border-radius:10px;
+    background:rgba(250,252,249,.94);border:1px solid rgba(255,255,255,.85);
+    -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+    box-shadow:0 16px 40px rgba(20,40,25,.22);display:none;font-size:12.5px;
+  }
+  .menu-pop.open{display:block;}
+  .menu-pop button{
+    display:flex;width:100%;justify-content:space-between;gap:20px;border:0;background:none;
+    font:inherit;color:#26362b;padding:7px 10px;border-radius:6px;cursor:pointer;text-align:left;
+  }
+  .menu-pop button:hover{background:#4d8b61;color:#fff;}
+  .menu-pop hr{border:0;border-top:1px solid #e4ebe2;margin:5px 4px;}
+  .menu-pop kbd{background:none;border:0;color:inherit;opacity:.55;font-size:11px;box-shadow:none;}
+
+  .widget{top:46px;left:auto;right:20px;width:188px;border-radius:20px;padding:14px 16px;background:rgba(255,255,255,.56);z-index:4;}
+  .widget .temp{font-size:32px;}
+  .widget .sun{right:16px;top:16px;width:30px;height:30px;}
+
+  .notice{
+    width:264px;padding:11px 13px;border-radius:15px;gap:11px;
+    background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,1);
+    box-shadow:0 18px 42px rgba(18,40,24,.28),inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  .notice img{width:38px;height:38px;border-radius:10px;flex:0 0 38px;}
+  .notice .nh b{font-size:12.5px;}
+  .notice .nt{font-size:12px;}
+  .notice::after{left:30px;}
+
+  .dock{
+    bottom:14px;left:50%;right:auto;transform:translateX(-50%);width:auto;height:auto;
+    display:flex;gap:11px;padding:10px 12px;border-radius:20px;z-index:12;
+    background:rgba(238,244,238,.46);border:1px solid rgba(255,255,255,.62);
+    box-shadow:0 18px 42px rgba(15,40,22,.24),inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  .dock button{width:52px;height:52px;border-radius:13px;transition:transform .18s cubic-bezier(.2,.8,.3,1);}
+  .dock button:hover{transform:translateY(-10px) scale(1.22);}
+  .dock .sep{width:1px;align-self:stretch;background:rgba(60,80,64,.22);margin:4px 2px;}
+  .dock .trash{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .18s;}
+  .dock .trash:hover{transform:translateY(-6px) scale(1.1);}
+
+  .screen.dimmed::before{content:"";position:absolute;inset:30px 0 0;z-index:8;background:rgba(12,28,17,.24);pointer-events:none;}
+  .applayer{
+    inset:auto;left:50%;top:50%;width:min(680px,calc(100vw - 80px));height:min(470px,calc(100vh - 150px));
+    border-radius:14px;border:1px solid rgba(255,255,255,.7);
+    background:linear-gradient(170deg,#fbfdfa,#eef4ed);
+    box-shadow:0 30px 80px rgba(10,30,16,.42),0 2px 8px rgba(10,30,16,.2);
+    transform:translate(-50%,-50%) scale(.9);transform-origin:center center;z-index:10;
+  }
+  .applayer.open{transform:translate(-50%,-50%) scale(1);}
+  .app-statusbar,.app-home,.app-top button,.app-crumb{display:none;}
+  .app-top{padding:0;height:0;}
+  .traffic{position:absolute;top:13px;left:15px;z-index:3;display:flex;gap:8px;}
+  .traffic i{width:12px;height:12px;border-radius:50%;display:block;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.16);}
+  .traffic i:nth-child(1){background:#ff5f57;cursor:pointer;}
+  .traffic i:nth-child(2){background:#febc2e;}
+  .traffic i:nth-child(3){background:#28c840;}
+  .win-title{
+    position:absolute;top:0;left:0;right:0;height:38px;z-index:2;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:#5c6f61;
+    border-bottom:1px solid rgba(120,150,125,.13);background:rgba(255,255,255,.36);
+  }
+  .app-hero{padding:52px 0 14px;}
+  .app-hero img{width:66px;height:66px;border-radius:15px;}
+  .app-hero h3{font-size:17px;}
+  .app-hero p{font-size:11px;}
+  .app-content{padding:0 20px 10px;}
+  .msg-card{border-radius:12px;padding:10px 12px;}
+  .app-foot{padding:4px 0 14px;font-size:10px;}
+
+  .panel{
+    position:fixed;right:22px;top:42px;width:352px;max-height:calc(100vh - 120px);overflow:auto;z-index:20;
+    display:none;padding:12px;border-radius:14px;background:rgba(248,251,247,.90);
+    border:1px solid rgba(255,255,255,.85);
+    -webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);
+    box-shadow:0 24px 60px rgba(15,35,20,.30);
+  }
+  .panel.open{display:block;}
+  .panel .card{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.72);border-radius:11px;padding:12px;margin-bottom:8px;box-shadow:none;}
+  .panel .card h2{margin-bottom:10px;font-size:10px;}
+  .panel .hint,.panel .legend,.panel .sub{font-size:11px;}
+  .prefs-head{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 10px;font-size:12px;font-weight:600;color:#33483a;}
+  .prefs-head button{border:0;background:none;font:inherit;color:#5f7a68;cursor:pointer;}
+  .src-list{display:flex;flex-direction:column;gap:5px;margin:2px 0 10px;}
+  .src-row{display:flex;align-items:center;gap:8px;font-size:11px;color:#37503f;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,.52);}
+  .src-row .dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px;background:#e8b33d;}
+  .src-row.ok .dot{background:#3fae6a;}
+  .src-row.muted .dot{background:#9aa8a0;}
+  .src-row .nm{flex:1;font-weight:600;}
+  .src-row .st{opacity:.72;font-size:10px;text-align:right;}
+  .activity{margin-top:9px;font-size:10px;line-height:1.7;color:#5b7161;opacity:.85;border-top:1px solid rgba(120,150,125,.18);padding-top:7px;}
+  .activity b{color:#3d5a46;font-weight:600;}
+  .kbd-hint{
+    position:absolute;bottom:104px;left:18px;z-index:6;font-size:11px;color:#fff;
+    max-width:460px;line-height:1.4;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.55);
+    background:rgba(16,38,24,.52);padding:5px 11px;border-radius:9px;pointer-events:none;
+  }
+  .toast{top:44px;border-radius:12px;}
+
+  /* ===== 系统桌面同步：壁纸 / 桌面文件 / 程序坞 ===== */
+  .wallpaper{
+    position:absolute;inset:0;z-index:0;pointer-events:none;
+    background-color:#122018;
+  }
+  .wallpaper img{
+    position:absolute;inset:0;width:100%;height:100%;display:block;
+    object-fit:cover;object-position:center;
+  }
+  .wallpaper::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(8,22,14,.06) 0%,rgba(8,22,14,.12) 55%,rgba(8,22,14,.26) 100%);
+  }
+  body.wallpaper-on .screen{background:transparent;}
+  body.hide-widgets .widget{display:none!important;}
+  /* 桌面图标：默认按 Finder 网格排列，拖动后按归一化坐标自由摆放 */
+  .desktop-icons{
+    position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;
+  }
+  .desktop-icons.off{display:none;}
+  .desktop-icons .ditem{
+    position:absolute;pointer-events:auto;direction:ltr;
+    padding:1px 0;border:0;background:none;opacity:.94;touch-action:none;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
+    cursor:grab;user-select:none;-webkit-user-select:none;
+    color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85);
+  }
+  .desktop-icons .ditem:hover{opacity:1;}
+  .desktop-icons .ditem.dragging{
+    opacity:.96;cursor:grabbing;z-index:40;transform:scale(1.07);
+    background:rgba(255,255,255,.16);border-radius:10px;
+    box-shadow:0 6px 18px rgba(0,0,0,.22);
+  }
+  .desktop-icons .ditem img{
+    width:var(--icon-size,40px);height:var(--icon-size,40px);object-fit:contain;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));pointer-events:none;-webkit-user-drag:none;
+  }
+  .desktop-icons .ditem span{
+    font-size:9.5px;line-height:1.15;max-width:calc(var(--cell-w,76px) - 4px);overflow:hidden;word-break:break-all;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;pointer-events:none;
+    background:rgba(18,38,24,.34);border-radius:5px;padding:1px 4px;
+  }
+  .desktop-icons .ditem:hover span{background:rgba(55,105,70,.82);}
+  /* 桌面空白处右键：显隐与图标复位 */
+  .ctx-menu{
+    position:fixed;z-index:26;min-width:230px;padding:6px;border-radius:10px;display:none;
+    background:rgba(250,252,249,.96);border:1px solid rgba(255,255,255,.9);
+    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+    box-shadow:0 16px 40px rgba(20,40,25,.28);font-size:12.5px;
+  }
+  .ctx-menu.open{display:block;}
+  .ctx-menu button{
+    display:flex;width:100%;justify-content:space-between;gap:18px;border:0;background:none;
+    font:inherit;color:#26362b;padding:7px 10px;border-radius:6px;cursor:pointer;text-align:left;
+  }
+  .ctx-menu button:hover{background:#4d8b61;color:#fff;}
+  .ctx-menu hr{border:0;border-top:1px solid #e4ebe2;margin:5px 4px;}
+  .ctx-menu kbd{background:none;border:0;color:inherit;opacity:.55;font-size:11px;box-shadow:none;}
+  .ctx-title{padding:5px 10px 6px;font-size:10px;letter-spacing:.6px;color:#84978a;text-transform:uppercase;}
+  .dock button{position:relative;}
+  .dock button .run{
+    position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);
+    width:5px;height:5px;border-radius:50%;background:#2d5238;box-shadow:0 0 0 1.5px rgba(255,255,255,.85);
+  }
+  body.dock-system .dock{display:none;}
+  .desktop-sync-state{white-space:pre-line;}
+  /* ===== 系统菜单栏：右上角小图标（真实同步 / 显隐管理 / 拖动排序） ===== */
+  .menubar .right{gap:8px;}
+  .menu-extras{display:flex;align-items:center;gap:5px;min-width:0;max-width:calc(100vw - 330px);}
+  .menu-extra{
+    position:relative;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 6px;
+    border:1px solid transparent;border-radius:6px;background:transparent;color:#26362b;opacity:.93;
+    font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;
+    user-select:none;-webkit-user-select:none;touch-action:none;
+  }
+  .menu-extra:hover{background:rgba(80,135,95,.18);opacity:1;}
+  .menu-extra svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .menu-extra svg .solid{fill:currentColor;stroke:none;}
+  .menu-extra img{width:15px;height:15px;flex:0 0 15px;object-fit:contain;pointer-events:none;-webkit-user-drag:none;}
+  .menu-extra .lbl{max-width:120px;overflow:hidden;text-overflow:ellipsis;}
+  .menu-extra .sysdot{position:absolute;top:1px;right:2px;width:4px;height:4px;border-radius:50%;background:#dfa23c;}
+  .menu-extra.dragging{opacity:.5;cursor:grabbing;background:rgba(80,135,95,.22);z-index:30;}
+  .menu-extra.drop-before::before,.menu-extra.drop-after::after{
+    content:"";position:absolute;top:2px;bottom:2px;width:2px;border-radius:2px;background:#3f8a58;
+  }
+  .menu-extra.drop-before::before{left:-4px;}
+  .menu-extra.drop-after::after{right:-4px;}
+  body.menubar-off .menu-extras{display:none;}
+  .mb-manage{
+    width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;
+    border:0;border-radius:6px;background:transparent;color:#26362b;font-size:15px;line-height:1;
+    cursor:pointer;opacity:.72;
+  }
+  .mb-manage:hover{background:rgba(80,135,95,.18);opacity:1;}
+  .mb-pop{
+    position:fixed;z-index:32;min-width:224px;padding:6px;border-radius:10px;display:none;
+    background:rgba(250,252,249,.97);border:1px solid rgba(255,255,255,.9);
+    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+    box-shadow:0 16px 40px rgba(20,40,25,.28);font-size:12.5px;
+  }
+  .mb-pop.open{display:block;}
+  .mb-pop button{
+    display:flex;width:100%;justify-content:space-between;gap:18px;border:0;background:none;
+    font:inherit;color:#26362b;padding:7px 10px;border-radius:6px;cursor:pointer;text-align:left;
+  }
+  .mb-pop button:hover{background:#4d8b61;color:#fff;}
+  .mb-perm{
+    margin:8px 0;padding:8px 9px;border-radius:9px;background:rgba(232,168,63,.17);
+    border:1px solid rgba(214,150,50,.34);font-size:11px;line-height:1.6;color:#6b4a1b;display:none;
+  }
+  .mb-perm.show{display:block;}
+  .mb-perm button{
+    margin-top:6px;border:0;border-radius:6px;background:#c8872c;color:#fff;
+    font:inherit;font-size:11px;padding:4px 9px;cursor:pointer;
+  }
+  .mb-list{display:flex;flex-direction:column;gap:4px;max-height:236px;overflow:auto;margin:8px 0;padding:2px;}
+  .mb-row{
+    display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:8px;
+    background:rgba(255,255,255,.6);border:1px solid transparent;cursor:grab;touch-action:none;
+  }
+  .mb-row:hover{border-color:rgba(80,135,95,.28);}
+  .mb-row.dragging{opacity:.5;background:rgba(80,135,95,.2);}
+  .mb-row.drop-before{box-shadow:inset 0 2px 0 #3f8a58;}
+  .mb-row.drop-after{box-shadow:inset 0 -2px 0 #3f8a58;}
+  .mb-row .grip{font-size:12px;color:#8aa093;letter-spacing:-2px;flex:0 0 12px;}
+  .mb-row .mi{width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 17px;}
+  .mb-row .mi svg{width:15px;height:15px;fill:none;stroke:#37503f;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .mb-row .mi svg .solid{fill:#37503f;stroke:none;}
+  .mb-row .mi img{width:15px;height:15px;object-fit:contain;}
+  .mb-row .nm{flex:1;font-size:11px;font-weight:600;color:#37503f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mb-row .src{font-size:9px;color:#879b8d;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mb-row input[type=checkbox]{accent-color:#4d8b61;cursor:pointer;flex:0 0 auto;}
+  .mb-row.off .nm,.mb-row.off .mi{opacity:.42;}
+  .mb-state{white-space:pre-line;}
+  @media(max-width:900px){
+    .menubar .left{gap:9px;}.menubar .right{gap:8px;}
+    .dock{gap:7px;padding:8px;}.dock button,.dock .trash{width:42px;height:42px;}
+    .widget{width:158px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">3D launcher concept · 2026</span>
+    <h1>果实桌面 · 立体空间</h1>
+    <p>24 个常用应用化作枝头的果实，长在粗壮根系与茂密叶簇之间。拖动时树、地面、山丘、云与消息气泡一起旋转。</p>
+    <div class="specs">
+      <span>iPhone 18 Pro · 6.3″</span><span>2622 × 1206 px</span><span>402 × 874 pt</span><span>≈ 2.174 : 1</span><span>Canvas 3D · 零依赖</span><span>24 个常用应用</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="phone">
+      <span class="side"></span>
+      <div class="screen">
+        <div class="wallpaper" id="wallpaper"><img id="wallpaperImg" alt="" /></div>
+        <div class="menubar">
+          <div class="left">
+            <svg width="14" height="16" viewBox="0 0 14 16" fill="#1f2c24" aria-hidden="true">
+              <path d="M9.2 8.4c0-1.7 1.4-2.5 1.5-2.6-.8-1.2-2.1-1.4-2.6-1.4-1.1-.1-2.1.6-2.7.6-.6 0-1.5-.6-2.4-.6C1.8 4.4.6 5.3.6 7.2c0 1.3.5 2.6 1.1 3.5.5.8.9 1.4 1.6 1.4.6 0 .9-.4 1.7-.4.8 0 1 .4 1.7.4.7 0 1.1-.6 1.6-1.4.5-.8.7-1.6.7-1.6-.1 0-1.8-.7-1.8-2.7z"/>
+              <path d="M7.9 3.6c.4-.5.7-1.2.6-1.9-.7 0-1.5.5-2 1-.4.5-.8 1.2-.7 1.9.8.1 1.6-.4 2.1-1z"/>
+            </svg>
+            <b>果实桌面</b>
+            <span class="mi">文件</span><span class="mi">显示</span><span class="mi">窗口</span><span class="mi">帮助</span>
+          </div>
+          <div class="right">
+            <div class="menu-extras" id="menuExtras" aria-label="系统菜单栏小图标，可拖动排序"></div>
+            <button class="mb-manage" id="menuBarManage" title="管理小图标（显示 / 隐藏、拖动排序）">⋯</button>
+          </div>
+        </div>
+        <div class="menu-pop" id="menuPop">
+          <button data-cmd="prefs">偏好设置… <kbd>⌘,</kbd></button>
+          <button data-cmd="regrow">重新生长这棵树 <kbd>⌘R</kbd></button>
+          <hr/>
+          <button data-cmd="kiosk">切换桌面替换模式 <kbd>⌘⌥F</kbd></button>
+          <button data-cmd="desktopLayer">切换桌面接管层 <kbd>⌘⌥D</kbd></button>
+          <button data-cmd="dockApp">显示软件自带程序坞 <kbd>⌘⌥B</kbd></button>
+          <button data-cmd="dockSystem">显示系统程序坞 <kbd>⌘⌥B</kbd></button>
+          <button data-cmd="toggleItems">显示 / 隐藏桌面图标 <kbd>⌘⌥1</kbd></button>
+          <button data-cmd="toggleWallpaper">显示 / 隐藏桌面背景 <kbd>⌘⌥2</kbd></button>
+          <button data-cmd="toggleWidgets">显示 / 隐藏桌面小组件 <kbd>⌘⌥3</kbd></button>
+          <button data-cmd="resetIcons">恢复图标默认排列 <kbd>⌘⌥0</kbd></button>
+          <button data-cmd="menuBarTakeover">接管 / 恢复系统菜单栏 <kbd>⌘⌥4</kbd></button>
+          <button data-cmd="menuBarManage">管理右上角小图标…</button>
+          <button data-cmd="menuBarReset">恢复小图标系统顺序</button>
+          <hr/>
+          <button data-cmd="refreshDesktop">重新检测桌面内容 <kbd>⌘⌥S</kbd></button>
+          <button data-cmd="reloadPage">重新载入界面 <kbd>⌘⌥R</kbd></button>
+          <button data-cmd="refreshMessages">刷新系统消息 <kbd>⌘⌥M</kbd></button>
+          <button data-cmd="clearAll">全部标记已读</button>
+          <hr/>
+          <button data-cmd="quit">退出果实桌面 <kbd>⌘Q</kbd></button>
+        </div>
+        <canvas id="scene"></canvas>
+        <div class="desktop-icons off" id="desktopIcons"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <svg width="70" height="14" viewBox="0 0 70 14" fill="none" aria-hidden="true">
+            <g fill="#20362a"><rect x="1" y="8" width="3" height="5" rx="1"/><rect x="6" y="6" width="3" height="7" rx="1"/><rect x="11" y="3.5" width="3" height="9.5" rx="1"/><rect x="16" y="1" width="3" height="12" rx="1"/></g>
+            <path d="M25 5.2c3.2-2.9 8.4-2.9 11.6 0M27.6 7.9c1.8-1.6 4.6-1.6 6.4 0M30.2 10.5c.6-.5 1.6-.5 2.2 0" stroke="#20362a" stroke-width="1.5" stroke-linecap="round"/>
+            <rect x="44" y="2" width="21" height="10.5" rx="3" stroke="#20362a" stroke-width="1.3" opacity=".55"/>
+            <rect x="46" y="4" width="14" height="6.5" rx="1.6" fill="#20362a"/>
+            <path d="M66.5 5.3v4c1-.4 1.5-1.2 1.5-2s-.5-1.6-1.5-2z" fill="#20362a" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="island"><i class="dot"></i><i></i></div>
+        <div class="widget" id="widget">
+          <div class="date" id="widgetDate">正在同步系统日期…</div>
+          <div class="temp" id="widgetTime">--:--</div>
+          <div class="note" id="widgetNote">本机时间 · 与系统时钟同步</div>
+          <svg class="sun" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+            <circle cx="13" cy="13" r="5" fill="#f5c25c"/>
+            <g stroke="#eab14a" stroke-width="1.6" stroke-linecap="round"><path d="M13 1.5v3M13 21.5v3M1.5 13h3M21.5 13h3M4.9 4.9l2.1 2.1M19 19l2.1 2.1M21.1 4.9L19 7M7 19l-2.1 2.1"/></g>
+          </svg>
+        </div>
+        <div class="dock" id="dock">
+          <button data-app="微信"><img alt="微信" /></button>
+          <button data-app="信息"><img alt="信息" /></button>
+          <button data-app="支付宝"><img alt="支付宝" /></button>
+          <button data-app="抖音"><img alt="抖音" /></button>
+          <button data-app="淘宝"><img alt="淘宝" /></button>
+          <button data-app="相机"><img alt="相机" /></button>
+          <button data-app="App Store"><img alt="App Store" /></button>
+          <button data-app="日历"><img alt="日历" /></button>
+          <span class="sep"></span>
+          <div class="trash" id="trash" title="废纸篓">
+            <svg width="30" height="34" viewBox="0 0 30 34" fill="none" aria-hidden="true">
+              <path d="M5 9h20l-1.6 20a3 3 0 0 1-3 2.8H9.6a3 3 0 0 1-3-2.8L5 9z" fill="rgba(255,255,255,.55)" stroke="rgba(45,70,52,.55)" stroke-width="1.4"/>
+              <path d="M3 8.5h24M11 5.5h8M11 14v13M15 14v13M19 14v13" stroke="rgba(45,70,52,.6)" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="homebar"></div>
+        <div class="kbd-hint">拖动旋转 · 滚轮缩放 · 点果实启动 · 桌面图标可拖动摆放 · 右键管理显隐</div>
+        <div class="toast" id="toast"></div>
+
+        <div class="accessbar" id="accessBar">
+          <b id="accessTitle">读不到微信等 App 的消息</b>
+          <div id="accessDesc"></div>
+          <div class="row">
+            <button id="accessGrant">去授权…</button>
+            <button id="accessRefresh" class="ghost">重新检测</button>
+          </div>
+        </div>
+
+        <div class="ctx-menu" id="ctxMenu">
+          <div class="ctx-title">桌面显示与排列</div>
+          <button data-ctx="items">显示 / 隐藏桌面图标 <kbd>⌘⌥1</kbd></button>
+          <button data-ctx="wallpaper">显示 / 隐藏桌面背景 <kbd>⌘⌥2</kbd></button>
+          <button data-ctx="widgets">显示 / 隐藏桌面小组件 <kbd>⌘⌥3</kbd></button>
+          <button data-ctx="follow">跟随系统显示状态</button>
+          <button data-ctx="menuBar">显示 / 隐藏右上角小图标栏</button>
+          <hr/>
+          <button data-ctx="resetIcons">恢复图标默认排列 <kbd>⌘⌥0</kbd></button>
+          <button data-ctx="refreshDesktop">重新检测桌面内容</button>
+          <button data-ctx="prefs">偏好设置…</button>
+        </div>
+
+        <div class="mb-pop" id="mbPop">
+          <div class="ctx-title">系统菜单栏小图标</div>
+          <button data-mb-act="hide">隐藏 / 显示此图标</button>
+          <button data-mb-act="manage">管理所有小图标…</button>
+          <button data-mb-act="reset">恢复系统顺序与显隐</button>
+          <button data-mb-act="takeover">接管 / 恢复系统菜单栏</button>
+          <button data-mb-act="refresh">重新检测系统状态项</button>
+        </div>
+
+        <div class="notice" id="notice">
+          <img id="noticeIcon" alt="" />
+          <div class="nb">
+            <div class="nh"><b id="noticeName"></b><span id="noticeTime">现在</span></div>
+            <div class="nt" id="noticeText"></div>
+            <div class="nmore">点击查看该应用的消息窗口</div>
+          </div>
+          <i class="nclose" id="noticeClose" title="标记已读并关闭">×</i>
+        </div>
+
+        <div class="applayer" id="applayer">
+          <div class="win-title" id="winTitle"></div>
+          <div class="traffic"><i id="winClose" title="关闭"></i><i></i><i></i></div>
+          <div class="app-statusbar">
+            <span>9:41</span>
+            <svg width="70" height="14" viewBox="0 0 70 14" fill="none" aria-hidden="true">
+              <g fill="#20362a"><rect x="1" y="8" width="3" height="5" rx="1"/><rect x="6" y="6" width="3" height="7" rx="1"/><rect x="11" y="3.5" width="3" height="9.5" rx="1"/><rect x="16" y="1" width="3" height="12" rx="1"/></g>
+              <path d="M25 5.2c3.2-2.9 8.4-2.9 11.6 0M27.6 7.9c1.8-1.6 4.6-1.6 6.4 0M30.2 10.5c.6-.5 1.6-.5 2.2 0" stroke="#20362a" stroke-width="1.5" stroke-linecap="round"/>
+              <rect x="44" y="2" width="21" height="10.5" rx="3" stroke="#20362a" stroke-width="1.3" opacity=".55"/>
+              <rect x="46" y="4" width="14" height="6.5" rx="1.6" fill="#20362a"/>
+              <path d="M66.5 5.3v4c1-.4 1.5-1.2 1.5-2s-.5-1.6-1.5-2z" fill="#20362a" opacity=".55"/>
+            </svg>
+          </div>
+          <div class="app-top">
+            <button id="appBack">‹ 返回桌面</button>
+            <span class="app-crumb" id="appCrumb"></span>
+            <span style="width:60px"></span>
+          </div>
+          <div class="app-hero">
+            <img id="appIcon" alt="" />
+            <h3 id="appTitle"></h3>
+            <p id="appDesc"></p>
+          </div>
+          <div class="app-content" id="appContent"></div>
+          <div class="app-foot" id="appFoot"></div>
+          <div class="app-home"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel">
+      <div class="prefs-head"><span>果实桌面 · 偏好设置</span><button id="prefsClose">关闭</button></div>
+
+      <div class="card">
+        <h2>系统真实消息 <span class="src-badge" id="msgCount">0</span></h2>
+        <div class="src-list" id="msgSources"></div>
+        <label class="switch"><span>消息气泡跟随果实显示</span><input type="checkbox" class="toggle" id="pushOn" checked /></label>
+        <div class="row" style="margin-top:10px">
+          <button class="act" data-act="refreshMessages">刷新系统消息</button>
+          <button class="act" data-act="markAllRead">全部标记已读</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="act" data-act="grantFDA">授权完全磁盘访问…</button>
+          <button class="act" data-act="grantCalendar">授权日历与提醒…</button>
+        </div>
+        <p class="sub" id="msgHint">此界面只显示 macOS 上真实存在的数据：信息 / 系统通知记录 / 日历 / 提醒事项。未授权时不会生成任何模拟消息。</p>
+        <div class="activity" id="msgActivity"></div>
+      </div>
+
+      <div class="card">
+        <h2>接管应用桌面</h2>
+        <label class="switch"><span>登录时自动启动（开机接管桌面）</span><input type="checkbox" class="toggle" id="loginOn" /></label>
+        <label class="switch"><span>桌面层模式 · 不遮挡任何应用窗口</span><input type="checkbox" class="toggle" id="desktopLayerOn" /></label>
+        <p class="sub">全屏替换模式会隐藏系统菜单栏与 Dock；桌面层模式把果实桌面放到 Finder 桌面图标之上、所有应用窗口之下，系统 UI 保持可用。⌘Q 随时退出并恢复。</p>
+        <p class="sub" id="takeoverState">当前模式：全屏桌面替换 · 登录项状态：检测中</p>
+      </div>
+
+      <div class="card">
+        <h2>桌面背景与内容同步 <span class="src-badge" id="desktopCount">0</span></h2>
+        <label class="switch"><span>使用系统桌面壁纸作为背景</span><input type="checkbox" class="toggle" id="wallpaperOn" checked /></label>
+        <label class="switch"><span>同步显示桌面文件与图片</span><input type="checkbox" class="toggle" id="desktopItemsOn" checked /></label>
+        <label class="switch"><span>显示桌面小组件（系统日期与时间）</span><input type="checkbox" class="toggle" id="widgetsOn" checked /></label>
+        <label class="switch"><span>跟随系统：系统隐藏小组件 / 桌面图标时同步隐藏</span><input type="checkbox" class="toggle" id="followSystemOn" checked /></label>
+        <label class="switch"><span>内置程序坞自动跟随系统程序坞</span><input type="checkbox" class="toggle" id="dockSyncOn" checked /></label>
+        <div class="row" style="margin-top:10px">
+          <button class="act" data-act="dockApp">软件自带程序坞</button>
+          <button class="act" data-act="dockSystem">系统程序坞</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="act" data-act="resetIcons">恢复默认排列</button>
+          <button class="act" data-act="refreshDesktop">重新检测桌面</button>
+        </div>
+        <p class="sub">桌面图标可<b>直接拖动</b>到任意位置，位置按屏幕比例保存；⌘⌥1 / 2 / 3 分别切换图标、背景、小组件，桌面空白处右键也可操作。</p>
+        <p class="sub desktop-sync-state" id="desktopSyncState">正在检测系统桌面壁纸、桌面文件与系统程序坞…</p>
+      </div>
+
+      <div class="card" id="menuBarCard">
+        <h2>系统菜单栏 · 右上角小图标 <span class="src-badge" id="menuBarCount">0</span></h2>
+        <label class="switch"><span>接管苹果原生菜单栏（替换模式完全隐藏，桌面层模式鼠标到顶部可唤出）</span><input type="checkbox" class="toggle" id="menuBarTakeoverOn" checked /></label>
+        <label class="switch"><span>显示右上角小图标栏</span><input type="checkbox" class="toggle" id="menuBarBarOn" checked /></label>
+        <label class="switch"><span>跟随系统显隐（控制中心里关掉的项目同步隐藏）</span><input type="checkbox" class="toggle" id="menuBarFollowSystemOn" checked /></label>
+        <div class="mb-perm" id="menuBarPerm">
+          未能读取第三方应用的状态小图标：需要「辅助功能」授权。授权后重新打开 App，各应用自己的菜单栏图标也会同步到这里。
+          <button type="button" data-act="grantAccessibility">打开辅助功能设置…</button>
+        </div>
+        <div class="mb-list" id="menuBarList"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="act" data-act="menuBarReset">恢复系统顺序</button>
+          <button class="act" data-act="menuBarRefresh">重新检测状态项</button>
+        </div>
+        <p class="sub">小图标来自 macOS 控制中心偏好、旧式菜单扩展、当前输入源与辅助功能枚举到的真实状态项。勾选可单独显示 / 隐藏；按住顶部图标或下面的列表<b>拖动</b>即可排序；右键顶部图标可单独隐藏。点击图标会打开对应系统设置或激活对应应用。</p>
+        <p class="sub mb-state" id="menuBarState">正在检测系统菜单栏状态项…</p>
+      </div>
+
+      <div class="card">
+        <h2>手势操作</h2>
+        <p class="hint"><b>左右拖动</b> 旋转整个空间（树与背景一起转）· <b>上下拖动</b> 调整俯视角<br/><b>滚轮 / 双指捏合</b> 缩放 · <b>轻点果实或消息气泡</b> 真实启动对应的本机应用</p>
+      </div>
+
+      <div class="card">
+        <h2>空间视角</h2>
+        <div class="slider"><label>缩放 <span id="scaleVal">1.00×</span></label><input type="range" id="scaleRange" min="0.55" max="2.4" step="0.01" value="1" /></div>
+        <div class="slider"><label>水平旋转 <span id="yawVal">20°</span></label><input type="range" id="yawRange" min="-180" max="180" step="1" value="20" /></div>
+        <div class="slider"><label>俯视角 <span id="tiltVal">0.22</span></label><input type="range" id="tiltRange" min="0.02" max="0.5" step="0.01" value="0.22" /></div>
+        <div class="row" style="margin-top:16px">
+          <button class="act" data-act="zoomIn">＋ 放大</button>
+          <button class="act" data-act="zoomOut">－ 缩小</button>
+          <button class="act" data-act="rotL">↺ 左转</button>
+          <button class="act" data-act="rotR">↻ 右转</button>
+          <button class="act" data-act="reset">重置视角</button>
+          <button class="act" data-act="regrow">重新生长</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>场景</h2>
+        <label class="switch"><span>自动旋转整个空间</span><input type="checkbox" class="toggle" id="auto" checked /></label>
+        <label class="switch"><span>果实保持恒定尺寸</span><input type="checkbox" class="toggle" id="inverse" /></label>
+        <label class="switch"><span>落叶飘散</span><input type="checkbox" class="toggle" id="petalsOn" checked /></label>
+        <p class="sub">场景里所有物体共用一组 <code>yaw / tilt / scale</code> 参数，经透视投影后按深度排序绘制；果实勾选恒定尺寸后不再受透视放大影响。</p>
+      </div>
+
+      <div class="card">
+        <h2>应用与启动 <span class="src-badge" id="appCount">24</span></h2>
+        <p class="sub" id="appSource">浏览器预览 · 矢量绘制图标</p>
+        <div class="chips" id="chips"></div>
+        <label class="switch"><span>点击果实显示应用详情窗口</span><input type="checkbox" class="toggle" id="showWin" checked /></label>
+        <div class="row" style="margin-top:12px">
+          <button class="act" data-act="refresh">刷新本机应用</button>
+          <button class="act" data-act="limitUp">多挂 8 颗</button>
+          <button class="act" data-act="limitDown">少挂 8 颗</button>
+        </div>
+        <p class="sub">图标由 NSWorkspace 从本机 .app 提取；点击果实按 Bundle ID 真实启动应用。有真实消息的应用会优先挂到枝头。</p>
+      </div>
+
+      <div class="card">
+        <h2>当前空间变换</h2>
+        <div class="readout" id="readout"></div>
+      </div>
+
+      <div class="card">
+        <h2>实现要点</h2>
+        <p class="legend">
+          <b>一棵树 = 一组三维图元。</b> 递归分形生成带半径的锥台枝干，末端展开叶簇与果实，全部存为世界坐标。<br/>
+          <b>一个空间 = 一次旋转。</b> 树、根系、地面纹理、山丘、云、太阳、落叶同属一个 root，旋转时整体联动。<br/>
+          <b>一次绘制 = 深度排序。</b> 远→近的画家算法处理遮挡，近大远小产生立体感。<br/>
+          <b>一颗果实 = 一个本机应用。</b> 原生壳扫描 <code>/Applications</code> 并用 <code>NSWorkspace</code> 提取真实图标，网页据此重建果实；点击果实经消息桥按 <code>Bundle ID</code> 调用 <code>/usr/bin/open -b</code> 真实启动应用。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <footer>macOS 原生 App（Swift + WKWebView）· 应用清单与图标来自本机 .app 扫描 · 点击果实按 Bundle ID 真实启动 · 3D 场景由 Canvas 手写透视投影渲染，零外部依赖。</footer>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');   // 允许透明：系统壁纸作为背景层透过画布显示
+  const $ = id => document.getElementById(id);
+  const TAU = Math.PI * 2;
+  const CAM = { z: 13, ty: 2.55, focal: 2.6 };
+  const state = { s: 1, yaw: 0.35, tilt: 0.22, auto: true, inverse: false, petals: true, push: true };
+  let W = 0, H = 0, DPR = 1, seed = 20261201, sunPos = { x: 10, y: 8, z: 8 }, sceneReady = false;
+  let branches = [], leaves = [], fruits = [], roots = [], groundBits = [], hills = [], clouds = [], motes = [];
+  let fruitSprites = [], cloudSprite = null, hitList = [], toastTimer = null;
+  let fruitPos = [], noticeApp = -1, noticeHideAt = 0, nextPushAt = 0, openApp = -1;
+  // 真实系统消息：不产生任何编造内容，未读状态原生层持久化
+  // 系统桌面同步状态：壁纸、桌面文件、系统程序坞、显示模式
+  const DESKTOP = {
+    wallpaper: '', wallpaperInfo: null, wallpaperReady: false,
+    items: [], itemsMeta: {},
+    dock: [], dockMeta: {}, dockMode: 'app',
+    useWallpaper: true, showItems: true, showWidgets: true, followSystem: true,
+    dockSync: true, access: {}, visibility: {}, positions: {},
+    cellW: 76, cellH: 74
+  };
+  // 右上角菜单栏小图标：原生层同步系统真实状态项，这里保存用户显隐与拖动顺序
+  const MENUBAR = {
+    items: [], meta: {}, hidden: {}, order: [],
+    showBar: true, followSystem: true, takeover: true,
+    customOrder: false, stateApplied: false, source: 'preview'
+  };
+  let mbDrag = null, mbSuppressClickUntil = 0, clockTextCache = '';
+  let itemDrag = null;   // 桌面图标拖拽状态（图标可自由摆放）
+  let SYS_MESSAGES = [], MSG_META = {}, READ_IDS = new Set(), messageConnected = false;
+  let noticeMsgId = null, noticeCursor = 0, loginItemStatus = 'unknown', desktopLayerOn = false;
+  // 每条真实消息只主动弹一次气泡；全量广播与增量推送可能先后到达，靠它去重
+  const NOTIFIED_IDS = new Set();
+
+  // 浏览器预览用的 24 个常用应用（.app 内会被本机真实应用整体替换）
+  const DEMO_APPS = [
+    { name:'微信',     art:'wechat',   c1:'#43d36f', c2:'#07a653', scheme:'weixin://',      desc:'消息 · 通讯 · 支付',
+      msgs:[['妈妈','晚上回来吃饭吗？','09:32'],['文件传输助手','周报已经同步到云端','09:18'],['产品群','@你 看一下新版本的效果','08:55']] },
+    { name:'支付宝',   art:'alipay',   c1:'#3d9bff', c2:'#1677ff', scheme:'alipay://',      desc:'付款 · 账单 · 生活服务',
+      msgs:[['账单助手','本月支出 ¥2,384 · 已生成月报','09:20']] },
+    { name:'抖音',     art:'douyin',   c1:'#2b2b38', c2:'#101018', scheme:'douyin://',      desc:'短视频 · 推荐',
+      msgs:[['抖音','你关注的博主更新了新作品','08:47']] },
+    { name:'微博',     art:'weibo',    c1:'#ffb64d', c2:'#f2711c', scheme:'sinaweibo://',   desc:'热点 · 动态',
+      msgs:[['微博','有 3 位好友发布了新动态','08:12']] },
+    { name:'QQ',       art:'qq',       c1:'#4ec9ff', c2:'#12a5ef', scheme:'mqq://',         desc:'聊天 · 群组',
+      msgs:[['大学室友群','周末聚一下？','昨天']] },
+    { name:'淘宝',     art:'taobao',   c1:'#ff8a3d', c2:'#ff4b00', scheme:'taobao://',      desc:'购物 · 物流',
+      msgs:[['物流助手','你的包裹已到达驿站','09:05']] },
+    { name:'京东',     art:'jd',       c1:'#ff5b57', c2:'#d81e1e', scheme:'jd://',          desc:'购物 · 自营配送', msgs:[] },
+    { name:'美团',     art:'meituan',  c1:'#ffdc3c', c2:'#ffbe00', scheme:'imeituan://',    desc:'外卖 · 到店',
+      msgs:[['美团外卖','骑手已接单，预计 12 分钟送达','09:38']] },
+    { name:'高德地图', art:'amap',     c1:'#4fa6ff', c2:'#1671e6', scheme:'iosamap://',     desc:'导航 · 路况',
+      msgs:[['高德地图','常去路线当前畅通，约 18 分钟','08:30']] },
+    { name:'哔哩哔哩', art:'bilibili', c1:'#ff90b3', c2:'#fb7299', scheme:'bilibili://',    desc:'视频 · 番剧 · 动态',
+      msgs:[['动态','你追的番剧更新了第 8 话','昨天']] },
+    { name:'小红书',   art:'xhs',      c1:'#ff5a67', c2:'#e62233', scheme:'xhsdiscover://', desc:'笔记 · 种草',
+      msgs:[['小红书','收藏的笔记有新评论','07:58']] },
+    { name:'网易云音乐',art:'netease', c1:'#e64c4c', c2:'#b81717', scheme:'orpheus://',     desc:'音乐 · 歌单', msgs:[] },
+    { name:'百度网盘', art:'baidu',    c1:'#5f9bff', c2:'#2f6ff0', scheme:'baiduyun://',    desc:'文件 · 云存储', msgs:[] },
+    { name:'今日头条', art:'toutiao',  c1:'#ff6a5e', c2:'#e33b2f', scheme:'snssdk141://',   desc:'资讯 · 早报',
+      msgs:[['今日头条','早报：今日 8 条要闻','07:30']] },
+    { name:'相机',     art:'camera',   c1:'#b9c3c9', c2:'#75858d', scheme:'photos-camera://', desc:'拍照 · 录像', msgs:[] },
+    { name:'相册',     art:'photos',   c1:'#ffffff', c2:'#e6ecef', scheme:'photos-redirect://', desc:'照片 · 回忆', msgs:[] },
+    { name:'日历',     art:'calendar', c1:'#ffffff', c2:'#eef1ee', scheme:'calshow://',     desc:'日程 · 提醒',
+      msgs:[['日历','10:00 产品评审会 · 3 号会议室','今天']] },
+    { name:'时钟',     art:'clock',    c1:'#3c4149', c2:'#161a1f', scheme:'clock://',       desc:'闹钟 · 计时', msgs:[] },
+    { name:'天气',     art:'weather',  c1:'#66b8ff', c2:'#2b7fe0', scheme:'weather://',     desc:'气温 · 预报', msgs:[] },
+    { name:'备忘录',   art:'notes',    c1:'#ffe9a8', c2:'#ffd45e', scheme:'mobilenotes://', desc:'笔记 · 清单', msgs:[] },
+    { name:'邮件',     art:'mail',     c1:'#5aa9ff', c2:'#1a73e8', scheme:'message://',     desc:'收件箱 · 邮件',
+      msgs:[['App Store','本周应用更新摘要','08:02'],['设计周刊','第 42 期已送达','昨天']] },
+    { name:'电话',     art:'phone',    c1:'#5fd47f', c2:'#22a447', scheme:'tel://',         desc:'通话 · 通讯录',
+      msgs:[['未接来电','138****6620','09:26']] },
+    { name:'信息',     art:'sms',      c1:'#6bdd7f', c2:'#28b24f', scheme:'sms://',         desc:'短信 · 验证码',
+      msgs:[['10086','本月流量剩余 12.4 GB','08:11']] },
+    { name:'App Store',art:'appstore', c1:'#58aaff', c2:'#0a6cf0', scheme:'itms-apps://',   desc:'应用 · 更新', msgs:[] }
+  ];
+  DEMO_APPS.forEach(a => { a.unread = 0; });
+  let APPS = DEMO_APPS.map(a => ({ ...a, msgs: [], native: false }));
+  let APP_INDEX = Object.fromEntries(APPS.map((a, i) => [a.name, i]));
+  const IN_NATIVE = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.native);
+  let nativeMode = false, appSource = '浏览器预览 · 矢量绘制图标', appLimit = 28,
+      scannedTotal = 0, showAppWindow = true;
+  // 浏览器预览不显示任何消息：真实消息只能由原生壳从系统读取后注入
+  const SOURCE_LABEL = { messages:'信息 App', notifications:'系统通知记录', calendar:'日历日程',
+                         reminders:'提醒事项', workspace:'应用与系统事件' };
+  const SOURCE_STATE = { ok:'已连接', empty:'暂无数据', 'needs-access':'需要授权', absent:'系统未提供',
+                         checking:'检测中…', unreadable:'不可读', error:'读取失败' };
+  const BARK = ['#3b2918','#4b3420','#5c4128','#6d4e30','#7f5c39','#916b43'];
+  const LEAF = ['#2d5723','#38682a','#437a30','#4f8c37','#5c9e40','#6bb04b','#7cc158'];
+  const MOTE = ['rgba(255,255,255,.85)','rgba(250,214,203,.9)','rgba(250,229,190,.9)'];
+
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const rr = (a, b) => a + (b - a) * rnd();
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    // 布局尚未就绪时不要重置画布，否则会被清成 1×1 黑屏
+    if (!(r.width > 2 && r.height > 2)) return;
+    W = r.width; H = r.height;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(W * DPR));
+    canvas.height = Math.max(1, Math.round(H * DPR));
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    // 图标位置按屏幕比例保存，窗口 / 分辨率变化后重新落到对应位置
+    layoutDesktopItems();
+    // 改尺寸会清空画布；窗口在后台时 rAF 会被 WKWebView 暂停，必须立刻补一帧
+    if (sceneReady) {
+      try { render(performance.now() / 1000); } catch (e) { /* 动画循环会继续 */ }
+    }
+  }
+
+  function rrPath(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  // 在 92 × 92 的局部坐标系里绘制真实应用图案
+  function drawIconArt(g, a) {
+    const S = 92, R = 21, W = '#ffffff';
+    const bg = g.createLinearGradient(0, 0, S, S);
+    bg.addColorStop(0, a.c1); bg.addColorStop(1, a.c2);
+    rrPath(g, 0, 0, S, S, R); g.fillStyle = bg; g.fill();
+    g.save();
+    rrPath(g, 0, 0, S, S, R); g.clip();
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const text = (t, size, y, color, x = 46) => {
+      g.font = `700 ${size}px "PingFang SC","Microsoft YaHei",system-ui,sans-serif`;
+      g.fillStyle = color || W; g.fillText(t, x, y === undefined ? 48 : y);
+    };
+    const circle = (x, y, r, color) => {
+      g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    };
+    const note = (color, ox, oy) => {
+      g.save(); g.translate(ox, oy); g.fillStyle = color;
+      g.beginPath(); g.ellipse(29, 65, 13, 9, -.32, 0, TAU); g.fill();
+      g.fillRect(39, 20, 6.5, 46);
+      g.beginPath(); g.moveTo(45.5, 20); g.quadraticCurveTo(68, 23, 64, 41);
+      g.quadraticCurveTo(61, 31, 45.5, 33); g.closePath(); g.fill();
+      g.restore();
+    };
+    g.fillStyle = W; g.strokeStyle = W;
+
+    switch (a.art) {
+      case 'wechat':
+        g.beginPath(); g.ellipse(36, 52, 22, 17, 0, 0, TAU); g.fill();
+        g.beginPath(); g.moveTo(21, 63); g.lineTo(15, 74); g.lineTo(31, 66); g.closePath(); g.fill();
+        g.beginPath(); g.ellipse(64, 33, 16, 12.5, 0, 0, TAU); g.fill();
+        g.beginPath(); g.moveTo(76, 41); g.lineTo(83, 49); g.lineTo(69, 44); g.closePath(); g.fill();
+        circle(29, 48, 2.6, '#0aa657'); circle(43, 48, 2.6, '#0aa657');
+        circle(59, 30, 2.1, '#0aa657'); circle(69, 30, 2.1, '#0aa657');
+        break;
+      case 'alipay':
+        text('支', 60, 49);
+        g.fillStyle = 'rgba(255,255,255,.85)';
+        rrPath(g, 24, 74, 44, 4, 2); g.fill();
+        break;
+      case 'douyin':
+        note('#00f2ea', -5, -2); note('#ff0050', 5, 2); note(W, 0, 0);
+        break;
+      case 'weibo':
+        g.beginPath(); g.ellipse(46, 50, 29, 20, 0, 0, TAU); g.fill();
+        circle(46, 50, 13, '#e8432f'); circle(46, 50, 6.5, '#38231c');
+        circle(52, 43, 3.2, W);
+        g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3;
+        g.beginPath(); g.arc(46, 50, 36, -2.75, -2.1); g.stroke();
+        g.beginPath(); g.arc(46, 50, 36, -1.05, -.4); g.stroke();
+        break;
+      case 'qq':
+        g.beginPath(); g.ellipse(46, 62, 23, 26, 0, 0, TAU); g.fill();
+        circle(46, 37, 20, W);
+        g.beginPath(); g.ellipse(23, 60, 7, 15, .5, 0, TAU); g.fill();
+        g.beginPath(); g.ellipse(69, 60, 7, 15, -.5, 0, TAU); g.fill();
+        circle(40, 34, 3.4, '#242a2e'); circle(52, 34, 3.4, '#242a2e');
+        g.fillStyle = '#ff9a1f';
+        g.beginPath(); g.ellipse(46, 45, 6, 4, 0, 0, TAU); g.fill();
+        g.fillStyle = '#e8453c';
+        g.beginPath(); g.moveTo(24, 52); g.quadraticCurveTo(46, 62, 68, 52);
+        g.lineTo(66, 60); g.quadraticCurveTo(46, 70, 26, 60); g.closePath(); g.fill();
+        g.beginPath(); g.ellipse(35, 86, 9, 4, 0, 0, TAU); g.fill();
+        g.beginPath(); g.ellipse(57, 86, 9, 4, 0, 0, TAU); g.fill();
+        break;
+      case 'taobao':  text('淘', 60, 50); break;
+      case 'jd':      text('京', 60, 50); break;
+      case 'meituan': text('美团', 31, 50, '#4a3520'); break;
+      case 'xhs':     text('小红书', 23, 50); break;
+      case 'toutiao': text('头条', 32, 50); break;
+      case 'amap':
+        g.beginPath(); g.moveTo(46, 10);
+        g.bezierCurveTo(26, 10, 18, 26, 18, 40);
+        g.bezierCurveTo(18, 58, 46, 82, 46, 82);
+        g.bezierCurveTo(46, 82, 74, 58, 74, 40);
+        g.bezierCurveTo(74, 26, 66, 10, 46, 10);
+        g.closePath(); g.fill();
+        circle(46, 39, 12, '#1671e6');
+        g.beginPath(); g.moveTo(46, 27); g.lineTo(54, 47); g.lineTo(46, 42);
+        g.lineTo(38, 47); g.closePath(); g.fill();
+        break;
+      case 'bilibili':
+        g.lineWidth = 4; g.strokeStyle = W;
+        g.beginPath(); g.moveTo(30, 18); g.lineTo(38, 27);
+        g.moveTo(62, 18); g.lineTo(54, 27); g.stroke();
+        rrPath(g, 16, 26, 60, 42, 12); g.lineWidth = 5; g.stroke();
+        g.lineWidth = 4;
+        g.beginPath(); g.moveTo(34, 43); g.lineTo(34, 50);
+        g.moveTo(58, 43); g.lineTo(58, 50); g.stroke();
+        break;
+      case 'netease':
+        g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2;
+        g.beginPath(); g.arc(46, 48, 32, 0, TAU); g.stroke();
+        g.beginPath(); g.arc(46, 48, 26, 0, TAU); g.stroke();
+        note(W, 0, -2);
+        break;
+      case 'baidu':
+        [[28, 54, 14], [46, 43, 20], [66, 54, 14], [46, 58, 23]].forEach(([x, y, r]) => {
+          g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+        });
+        g.fillStyle = '#2f6ff0';
+        rrPath(g, 38, 68, 18, 5, 2.5); g.fill();
+        break;
+      case 'camera':
+        g.fillStyle = 'rgba(255,255,255,.9)';
+        rrPath(g, 10, 14, 72, 12, 4); g.fill();
+        circle(24, 20, 3, '#7c8a91');
+        circle(46, 52, 28, '#e9eef0'); circle(46, 52, 23, '#3c4a52');
+        circle(46, 52, 16, '#111a20'); circle(46, 52, 10, '#2f6f9e');
+        circle(39, 45, 4, 'rgba(255,255,255,.72)');
+        break;
+      case 'photos': {
+        const cols = ['#f2545b','#f7a83e','#f7d94a','#65c46a','#49b7d8','#5b7fe0','#a76bd8','#ee7bb0'];
+        g.save(); g.translate(46, 46);
+        for (let i = 0; i < 8; i++) {
+          g.save(); g.rotate(i * TAU / 8); g.globalAlpha = .88; g.fillStyle = cols[i];
+          g.beginPath(); g.ellipse(0, -19, 8.5, 17, 0, 0, TAU); g.fill(); g.restore();
+        }
+        g.restore();
+        break;
+      }
+      case 'calendar':
+        g.fillStyle = '#f0544c'; g.fillRect(0, 0, 92, 24);
+        text('星期二', 12, 12, W);
+        text('1', 46, 60, '#2b352e');
+        g.strokeStyle = '#e4e9e2'; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(10, 82); g.lineTo(82, 82); g.stroke();
+        break;
+      case 'clock':
+        circle(46, 46, 35, W);
+        g.strokeStyle = '#394048'; g.lineWidth = 2;
+        for (let i = 0; i < 12; i++) {
+          const ang = i * TAU / 12;
+          g.beginPath();
+          g.moveTo(46 + Math.sin(ang) * 28, 46 - Math.cos(ang) * 28);
+          g.lineTo(46 + Math.sin(ang) * 32, 46 - Math.cos(ang) * 32);
+          g.stroke();
+        }
+        g.strokeStyle = '#1b1f24'; g.lineWidth = 4;
+        g.beginPath(); g.moveTo(46, 46); g.lineTo(46, 26); g.stroke();
+        g.lineWidth = 3;
+        g.beginPath(); g.moveTo(46, 46); g.lineTo(62, 52); g.stroke();
+        circle(46, 46, 3.2, '#e8503f');
+        break;
+      case 'weather':
+        circle(33, 34, 15, '#ffd45e');
+        g.strokeStyle = '#ffe08a'; g.lineWidth = 3;
+        for (let i = 0; i < 8; i++) {
+          const ang = i * TAU / 8;
+          g.beginPath();
+          g.moveTo(33 + Math.cos(ang) * 19, 34 + Math.sin(ang) * 19);
+          g.lineTo(33 + Math.cos(ang) * 24, 34 + Math.sin(ang) * 24);
+          g.stroke();
+        }
+        [[32, 60, 14], [50, 52, 19], [68, 60, 13], [50, 64, 22]].forEach(([x, y, r]) => {
+          g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+        });
+        break;
+      case 'notes':
+        g.fillStyle = W; g.fillRect(0, 22, 92, 70);
+        g.fillStyle = '#f4c94c'; g.fillRect(0, 0, 92, 22);
+        g.strokeStyle = '#dfe5da'; g.lineWidth = 2;
+        [38, 52, 66].forEach(y => { g.beginPath(); g.moveTo(12, y); g.lineTo(80, y); g.stroke(); });
+        break;
+      case 'mail':
+        rrPath(g, 12, 28, 68, 40, 7); g.fill();
+        g.strokeStyle = '#1a73e8'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(14, 31); g.lineTo(46, 53); g.lineTo(78, 31); g.stroke();
+        break;
+      case 'phone':
+        g.save(); g.translate(46, 46); g.rotate(-.62);
+        g.beginPath(); g.moveTo(-30, -14); g.quadraticCurveTo(-35, 10, -20, 15);
+        g.lineTo(-13, 5); g.quadraticCurveTo(-23, 2, -20, -8); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(30, -14); g.quadraticCurveTo(35, 10, 20, 15);
+        g.lineTo(13, 5); g.quadraticCurveTo(23, 2, 20, -8); g.closePath(); g.fill();
+        g.strokeStyle = W; g.lineWidth = 9;
+        g.beginPath(); g.moveTo(-21, 5); g.quadraticCurveTo(0, 19, 21, 5); g.stroke();
+        g.restore();
+        break;
+      case 'sms':
+        rrPath(g, 14, 22, 64, 44, 16); g.fill();
+        g.beginPath(); g.moveTo(28, 62); g.lineTo(23, 77); g.lineTo(43, 64); g.closePath(); g.fill();
+        circle(34, 44, 3.4, '#28b24f'); circle(46, 44, 3.4, '#28b24f'); circle(58, 44, 3.4, '#28b24f');
+        break;
+      case 'appstore':
+        g.strokeStyle = W; g.lineWidth = 9;
+        g.beginPath(); g.moveTo(20, 70); g.lineTo(46, 20); g.lineTo(72, 70); g.stroke();
+        g.lineWidth = 8;
+        g.beginPath(); g.moveTo(31, 54); g.lineTo(61, 54); g.stroke();
+        break;
+    }
+    g.restore();
+    g.strokeStyle = 'rgba(255,255,255,.34)'; g.lineWidth = 2;
+    rrPath(g, 1, 1, S - 2, S - 2, R - 1); g.stroke();
+  }
+
+  function makeFruitSprite(a) {
+    const c = document.createElement('canvas'); c.width = c.height = 144;
+    const g = c.getContext('2d');
+    const cx = 72, cy = 72, R = 66;
+    g.strokeStyle = 'rgba(255,255,255,.42)'; g.lineWidth = 7;
+    g.beginPath(); g.arc(cx, cy, R + 3, 0, TAU); g.stroke();
+    g.shadowColor = 'rgba(22,48,26,.45)'; g.shadowBlur = 12; g.shadowOffsetY = 5;
+    const sg = g.createRadialGradient(cx - 19, cy - 24, 3, cx + 8, cy + 12, R * 1.18);
+    sg.addColorStop(0, '#ffffff'); sg.addColorStop(.5, '#eef4ea'); sg.addColorStop(1, '#a8bf9f');
+    g.fillStyle = sg; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+    g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+    g.fillStyle = 'rgba(50,30,15,.10)';
+    g.beginPath(); g.arc(cx, cy, R - 3, .15, 1.35); g.arc(cx, cy, R - 22, 1.35, .15, true); g.fill();
+    g.fillStyle = 'rgba(35,55,35,.20)';
+    rrPath(g, 25, 29, 94, 94, 22); g.fill();
+    if (a.nativeImage) {
+      // 原生模式：直接贴 macOS 从 .app bundle 提取的真实图标
+      g.save(); rrPath(g, 26, 26, 92, 92, 21); g.clip();
+      g.drawImage(a.nativeImage, 26, 26, 92, 92); g.restore();
+    } else {
+      g.save(); g.translate(26, 26); drawIconArt(g, a); g.restore();
+    }
+    g.fillStyle = 'rgba(255,255,255,.34)';
+    g.beginPath(); g.ellipse(cx - 22, cy - 34, 24, 11, -.55, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.16)';
+    g.beginPath(); g.ellipse(cx + 24, cy + 34, 13, 6, -.5, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2.4;
+    g.beginPath(); g.arc(cx, cy, R - 1, 0, TAU); g.stroke();
+    return c;
+  }
+
+  function makeCloudSprite() {
+    const c = document.createElement('canvas'); c.width = 180; c.height = 80;
+    const g = c.getContext('2d');
+    g.filter = 'blur(8px)'; g.fillStyle = 'rgba(255,255,255,.9)';
+    [[46,48,28],[80,36,34],[118,46,27],[62,54,34],[102,54,30]].forEach(([x,y,r]) => {
+      g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    });
+    return c;
+  }
+
+  function makeSquareIcon(a) {
+    if (a.icon) return a.icon;
+    const c = document.createElement('canvas'); c.width = c.height = 112;
+    const g = c.getContext('2d');
+    g.save(); g.translate(10, 10); drawIconArt(g, a); g.restore();
+    return c.toDataURL('image/png');
+  }
+
+  function buildSprites() {
+    fruitSprites = APPS.map(a => makeFruitSprite(a));
+    APPS.forEach(a => { if (!a.icon) a.icon = makeSquareIcon(a); });
+    if (!cloudSprite) cloudSprite = makeCloudSprite();
+  }
+
+  function grow(p, az, r, len, level, maxLevel, tips) {
+    const tilt = .72 + level * .12;
+    const q = {
+      x: p.x + Math.cos(az) * Math.cos(tilt) * len,
+      y: p.y + Math.sin(tilt) * len,
+      z: p.z + Math.sin(az) * Math.cos(tilt) * len
+    };
+    const r1 = r * .70;
+    branches.push({ a: p, b: q, r0: r, r1, nx: -Math.sin(az), nz: Math.cos(az), tone: rnd() });
+    if (level === maxLevel - 1) {
+      for (let k = 0; k < 4; k++) {
+        const a2 = rr(0, TAU), rad2 = rr(.05, .30);
+        leaves.push({
+          p: { x: q.x + Math.cos(a2) * rad2, y: q.y + rr(-.2, .2), z: q.z + Math.sin(a2) * rad2 },
+          size: rr(.09, .15), ang: rr(0, TAU), tone: Math.floor(rnd() * LEAF.length),
+          nx: Math.cos(a2), nz: Math.sin(a2)
+        });
+      }
+    }
+    if (level >= maxLevel) {
+      tips.push({ p: q, az });
+      const n = 11 + Math.floor(rnd() * 4);
+      for (let k = 0; k < n; k++) {
+        const a2 = rr(0, TAU), rad = rr(.05, .46);
+        leaves.push({
+          p: { x: q.x + Math.cos(a2) * rad, y: q.y + rr(-.26, .30), z: q.z + Math.sin(a2) * rad },
+          size: rr(.105, .19), ang: rr(0, TAU), tone: Math.floor(rnd() * LEAF.length),
+          nx: Math.cos(a2), nz: Math.sin(a2)
+        });
+      }
+      return;
+    }
+    const n = level === 0 ? 3 : 2;
+    for (let k = 0; k < n; k++) {
+      const na = az + (k - (n - 1) / 2) * rr(.60, .94) + rr(-.16, .16);
+      grow(q, na, r1, len * rr(.72, .81), level + 1, maxLevel, tips);
+    }
+  }
+
+  function buildScene() {
+    branches = []; leaves = []; fruits = []; roots = []; groundBits = [];
+    hills = []; clouds = []; motes = [];
+
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9 * TAU + rr(-.13, .13), R = rr(1.0, 1.55);
+      const p0 = { x: 0, y: .18, z: 0 };
+      const p1 = { x: Math.cos(a) * R * .46, y: .10, z: Math.sin(a) * R * .46 };
+      const p2 = { x: Math.cos(a) * R, y: -.03, z: Math.sin(a) * R };
+      roots.push({ a: p0, b: p1, r0: .30, r1: .19, nx: Math.cos(a), nz: Math.sin(a), tone: rnd() * .3 });
+      roots.push({ a: p1, b: p2, r0: .19, r1: .04, nx: Math.cos(a), nz: Math.sin(a), tone: rnd() * .3 });
+      groundBits.push({ p: { x: p2.x, y: 0, z: p2.z }, type: 'mound', r: .24 });
+    }
+
+    let prev = { x: 0, y: 0, z: 0 }, rad = .50;
+    for (let i = 1; i <= 8; i++) {
+      const t = i / 8;
+      const np = { x: Math.sin(t * 3.1) * .09, y: 2.45 * t, z: Math.cos(t * 2.4) * .06 };
+      const nr = .50 - .28 * t;
+      branches.push({ a: prev, b: np, r0: rad, r1: nr, nx: -.55, nz: .83, tone: rnd() * .3 });
+      prev = np; rad = nr;
+    }
+
+    const tips = [];
+    for (let i = 0; i < 6; i++) {
+      const az = i / 6 * TAU + rr(-.26, .26);
+      grow({ x: Math.cos(az) * .10, y: 1.24 + i * .24, z: Math.sin(az) * .10 }, az, .25, 1.34, 0, 3, tips);
+    }
+
+    tips.sort((a, b) => a.p.y - b.p.y || a.p.x - b.p.x);
+    const chosen = [];
+    const count = Math.min(APPS.length, tips.length);
+    for (let i = 0; i < count; i++) {
+      let idx = Math.floor(i * (tips.length - 1) / Math.max(1, count - 1)) % tips.length;
+      let t = tips[idx], tries = 0;
+      while (chosen.some(c => Math.hypot(c.p.x - t.p.x, c.p.y - t.p.y, c.p.z - t.p.z) < 1.02) && tries < tips.length) {
+        idx = (idx + 1) % tips.length; t = tips[idx]; tries++;
+      }
+      chosen.push(t);
+      fruits.push({
+        p: { x: t.p.x, y: t.p.y - .21, z: t.p.z },
+        stem: { x: t.p.x, y: t.p.y, z: t.p.z },
+        r: rr(.18, .23), name: APPS[i].name, sprite: i, app: i
+      });
+    }
+
+    for (let ring = 0; ring < 2; ring++) {
+      const R = ring ? 9.4 : 12.6;
+      for (let i = 0; i < 16; i++) {
+        const a = i / 16 * TAU + rr(-.09, .09);
+        hills.push({ p: { x: Math.cos(a) * R, y: 0, z: Math.sin(a) * R }, w: rr(1.9, 3.3), h: rr(.85, 2.05) * (ring ? 1 : .82), ring });
+      }
+    }
+    for (let i = 0; i < 9; i++) {
+      const a = rr(0, TAU), R = rr(9, 15);
+      clouds.push({ p: { x: Math.cos(a) * R, y: rr(4.6, 8.6), z: Math.sin(a) * R }, w: rr(2.1, 3.7) });
+    }
+    sunPos = { x: Math.cos(.75) * 14, y: 7.8, z: Math.sin(.75) * 14 };
+    for (let i = 0; i < 46; i++) {
+      const a = rr(0, TAU), R = rr(1.5, 7.6);
+      groundBits.push({ p: { x: Math.cos(a) * R, y: 0, z: Math.sin(a) * R }, type: i % 8 === 0 ? 'stone' : (i % 3 === 0 ? 'flower' : 'grass'), r: rr(.10, .26) });
+    }
+    for (let i = 0; i < 28; i++) {
+      motes.push({ x: rr(-4.2, 4.2), y: rr(.2, 6), z: rr(-3.6, 3.6), vy: rr(.12, .36), ph: rr(0, TAU), tone: Math.floor(rnd() * 3) });
+    }
+  }
+  function project(p, cy, sy) {
+    const x1 = p.x * cy + p.z * sy;
+    const z1 = -p.x * sy + p.z * cy;
+    const d = CAM.z - z1;
+    if (d < .7) return null;
+    // 宽屏桌面：以短边为基准，避免 1440px 宽时树被放大到出屏
+    const ref = Math.min(W * .52, H * .60);
+    const k = (ref * CAM.focal * state.s) / d;
+    return {
+      x: W / 2 + x1 * k,
+      y: H * .56 - (p.y - CAM.ty) * k + z1 * k * state.tilt,
+      k, d, depth: z1
+    };
+  }
+
+  function lightOf(nx, nz, cy, sy) {
+    const wx = nx * cy + nz * sy, wz = -nx * sy + nz * cy;
+    return clamp(.5 + .5 * (wx * -.55 + wz * .62), 0, 1);
+  }
+
+  function drawSky(cy, sy) {
+    const wallOn = DESKTOP.useWallpaper && !!DESKTOP.wallpaper;
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    if (wallOn) {
+      // 有系统壁纸时只叠一层很淡的天色，让真实桌面背景透出来并与树对齐
+      g.addColorStop(0, 'rgba(185,220,233,.20)'); g.addColorStop(.40, 'rgba(220,236,229,.13)');
+      g.addColorStop(.72, 'rgba(244,242,221,.10)'); g.addColorStop(1, 'rgba(230,236,204,.18)');
+    } else {
+      g.addColorStop(0, '#b9dce9'); g.addColorStop(.40, '#dcece5');
+      g.addColorStop(.72, '#f4f2dd'); g.addColorStop(1, '#e6eccc');
+    }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const s = project(sunPos, cy, sy);
+    if (!s || s.d < 2.5) return;
+    const R = Number.isFinite(s.k) ? clamp(2.1 * s.k, 70, 340) : 120;
+    if (s.x < -R || s.x > W + R || s.y < -R || s.y > H + R) return;
+    const halo = ctx.createRadialGradient(s.x, s.y, 2, s.x, s.y, R);
+    halo.addColorStop(0, 'rgba(255,247,208,.95)');
+    halo.addColorStop(.22, 'rgba(255,238,180,.42)');
+    halo.addColorStop(1, 'rgba(255,238,180,0)');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(s.x, s.y, R, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,248,216,.96)';
+    ctx.beginPath(); ctx.arc(s.x, s.y, clamp(.40 * s.k, 12, 60), 0, TAU); ctx.fill();
+  }
+
+  function drawFar(cy, sy) {
+    const list = [];
+    hills.forEach(h => {
+      const p = project(h.p, cy, sy);
+      if (!p || p.d < 2.6) return;
+      list.push({ depth: p.depth, fn: () => {
+        const w = h.w * p.k, ht = h.h * p.k;
+        ctx.fillStyle = h.ring ? 'rgba(132,172,119,.9)' : 'rgba(176,203,175,.72)';
+        ctx.beginPath();
+        ctx.moveTo(p.x - w, p.y + 4);
+        ctx.quadraticCurveTo(p.x - w * .52, p.y - ht, p.x, p.y - ht * .94);
+        ctx.quadraticCurveTo(p.x + w * .52, p.y - ht, p.x + w, p.y + 4);
+        ctx.closePath(); ctx.fill();
+      }});
+    });
+    clouds.forEach(c => {
+      const p = project(c.p, cy, sy);
+      if (!p || p.d < 2.6 || p.y < 50) return;
+      list.push({ depth: p.depth + .2, fn: () => {
+        const w = c.w * p.k, h = w * .44;
+        ctx.globalAlpha = .78;
+        ctx.drawImage(cloudSprite, p.x - w / 2, p.y - h / 2, w, h);
+        ctx.globalAlpha = 1;
+      }});
+    });
+    list.sort((a, b) => a.depth - b.depth);
+    list.forEach(i => i.fn());
+  }
+
+  function drawGround(cy, sy) {
+    const o = project({ x: 0, y: 0, z: 0 }, cy, sy);
+    // 宽屏下把地平线上移到远山脚之上，避免远山与地面之间留出一条亮带
+    const horizon = o && Number.isFinite(o.k) ? clamp(o.y - 2.8 * o.k, H * .40, H * .72) : H * .60;
+    const wallOn = DESKTOP.useWallpaper && !!DESKTOP.wallpaper;
+    const g = ctx.createLinearGradient(0, horizon, 0, H);
+    g.addColorStop(0, wallOn ? 'rgba(223,233,197,.68)' : '#dfe9c5');
+    g.addColorStop(.45, wallOn ? 'rgba(164,196,137,.80)' : '#a4c489');
+    g.addColorStop(1, wallOn ? 'rgba(120,158,95,.88)' : '#789e5f');
+    ctx.fillStyle = g; ctx.fillRect(0, horizon, W, H - horizon);
+    // 宽屏下把天/地过渡拉长，避免出现一条生硬的浅色横带
+    const soft = ctx.createLinearGradient(0, horizon - 80, 0, horizon + 10);
+    soft.addColorStop(0, 'rgba(223,233,197,0)');
+    soft.addColorStop(1, wallOn ? 'rgba(223,233,197,.28)' : 'rgba(223,233,197,.42)');
+    ctx.fillStyle = soft; ctx.fillRect(0, horizon - 80, W, 90);
+    if (!o) return;
+    const rx = 3.6 * o.k, ry = Math.max(42, rx * state.tilt * .92);
+    ctx.fillStyle = 'rgba(163,199,132,.42)';
+    ctx.beginPath(); ctx.ellipse(o.x, o.y + ry * .18, rx, ry, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(38,66,32,.18)';
+    ctx.beginPath();
+    ctx.ellipse(o.x + o.k * .12, o.y + o.k * .08, 1.85 * o.k, Math.max(9, .52 * o.k * state.tilt), 0, 0, TAU);
+    ctx.fill();
+  }
+
+  function drawBranch(seg, cy, sy) {
+    const a = project(seg.a, cy, sy), b = project(seg.b, cy, sy);
+    if (!a || !b) return;
+    const w0 = Math.max(.5, seg.r0 * a.k), w1 = Math.max(.35, seg.r1 * b.k);
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+    const nx = -dy / L, ny = dx / L;
+    const lit = lightOf(seg.nx, seg.nz, cy, sy);
+    const ci = clamp(Math.floor(lit * (BARK.length - 1) + seg.tone * .45), 0, BARK.length - 1);
+    const fog = clamp((a.depth + 4) / 13, .62, 1);
+    ctx.globalAlpha = fog;
+    ctx.beginPath();
+    ctx.moveTo(a.x + nx * w0, a.y + ny * w0);
+    ctx.lineTo(b.x + nx * w1, b.y + ny * w1);
+    ctx.lineTo(b.x - nx * w1, b.y - ny * w1);
+    ctx.lineTo(a.x - nx * w0, a.y - ny * w0);
+    ctx.closePath();
+    ctx.fillStyle = BARK[ci]; ctx.fill();
+    if (w0 > 2.4) {
+      ctx.beginPath();
+      ctx.moveTo(a.x + nx * w0 * .12, a.y + ny * w0 * .12);
+      ctx.lineTo(b.x + nx * w1 * .12, b.y + ny * w1 * .12);
+      ctx.lineTo(b.x + nx * w1 * .60, b.y + ny * w1 * .60);
+      ctx.lineTo(a.x + nx * w0 * .60, a.y + ny * w0 * .60);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,224,175,.17)'; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawLeaf(lf, cy, sy) {
+    const p = project(lf.p, cy, sy);
+    if (!p) return;
+    const r = Math.max(.8, lf.size * p.k);
+    const ang = lf.ang + state.yaw * .55;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const lit = lightOf(lf.nx, lf.nz, cy, sy);
+    const ci = clamp(Math.floor(lit * 3.4 + lf.tone * .55), 0, LEAF.length - 1);
+    ctx.globalAlpha = clamp((p.depth + 4) / 13, .58, 1);
+    ctx.beginPath();
+    ctx.moveTo(p.x + ca * r * 1.75, p.y + sa * r * 1.75);
+    ctx.lineTo(p.x - sa * r * .72, p.y + ca * r * .72);
+    ctx.lineTo(p.x - ca * r * 1.75, p.y - sa * r * 1.75);
+    ctx.lineTo(p.x + sa * r * .72, p.y - ca * r * .72);
+    ctx.closePath();
+    ctx.fillStyle = LEAF[ci]; ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // 屏幕空间避让：从上一帧的偏移出发做「成对松弛」，再把结果当目标平滑追随。
+  // 旧版按深度排序后逐个贪心摆放，旋转时两颗果实深度一交错，优先顺序就互换，
+  // 排斥目标瞬间跳变；加上硬缩小半径、+0.6 的常量弹开量，图标就会跳来跳去。
+  // 现在遍历顺序固定、推力对称且与顺序无关，偏移跨帧保留并缓动，投影连续变化时位置也连续。
+  function layoutFruits(cy, sy, baseK) {
+    const list = [];
+    fruits.forEach(f => {
+      const p = project(f.p, cy, sy);
+      if (!p) { f._vis = false; return; }
+      f._vis = true;
+      f._ox = p.x; f._oy = p.y; f._depth = p.depth;
+      const targetR = Math.max(6, state.inverse ? f.r * baseK * state.s : f.r * p.k);
+      if (f._r === undefined) f._r = targetR;
+      else f._r += (targetR - f._r) * .20;      // 半径平滑，不再忽大忽小
+      if (f._dx === undefined) { f._dx = 0; f._dy = 0; }
+      list.push(f);
+    });
+
+    const n = list.length;
+    const gx = list.map(f => f._ox + f._dx), gy = list.map(f => f._oy + f._dy);
+    const touched = new Array(n).fill(false);
+    // 3 轮成对对称松弛：一轮就能把大多数重叠分开，且没有顺序依赖
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          let dx = gx[j] - gx[i], dy = gy[j] - gy[i];
+          const need = (list[i]._r + list[j]._r) * 1.06;
+          let d = Math.hypot(dx, dy);
+          if (d >= need) continue;
+          if (d < .001) {
+            const ang = list[i].app * 2.39996 + list[j].app * .61;
+            dx = Math.cos(ang); dy = Math.sin(ang); d = 1;
+          }
+          const push = (need - d) * .5;
+          const ux = dx / d, uy = dy / d;
+          gx[i] -= ux * push; gy[i] -= uy * push;
+          gx[j] += ux * push; gy[j] += uy * push;
+          touched[i] = touched[j] = true;
+        }
+      }
+    }
+
+    list.forEach((f, i) => {
+      // 拥挤的果实维持分离，不再拥挤的缓慢回到枝头正下方
+      const goalX = touched[i] ? gx[i] - f._ox : 0;
+      const goalY = touched[i] ? gy[i] - f._oy : 0;
+      // 首帧直接到位，避免应用清单刚注入时果实先挤成一团再慢慢散开
+      const k = f._x === undefined ? 1 : (touched[i] ? .30 : .08);
+      f._dx += (goalX - f._dx) * k;
+      f._dy += (goalY - f._dy) * k;
+      const lim = f._r * 2.4;
+      const m = Math.hypot(f._dx, f._dy);
+      if (m > lim) { f._dx *= lim / m; f._dy *= lim / m; }
+      const tx = f._ox + f._dx, ty = f._oy + f._dy;
+      if (f._x === undefined) { f._x = tx; f._y = ty; }
+      else { f._x += (tx - f._x) * .30; f._y += (ty - f._y) * .30; }
+    });
+  }
+
+  function drawFruit(f, cy, sy, baseK) {
+    if (!f._vis) return;
+    const p = { x: f._x, y: f._y };
+    const r = f._r;
+    const stem = project(f.stem, cy, sy);
+    if (stem) {
+      ctx.strokeStyle = '#5d7b3e'; ctx.lineWidth = Math.max(1, r * .085);
+      ctx.beginPath(); ctx.moveTo(stem.x, stem.y); ctx.lineTo(p.x, p.y - r * .8); ctx.stroke();
+    }
+    ctx.drawImage(fruitSprites[f.sprite], p.x - r, p.y - r, r * 2, r * 2);
+    const a = APPS[f.app];
+    if (a.unread > 0 && r > 11) {
+      const bx = p.x + r * .70, by = p.y - r * .70, br = Math.max(7, r * .30);
+      ctx.shadowColor = 'rgba(80,20,15,.38)'; ctx.shadowBlur = 5;
+      ctx.fillStyle = '#e8463c';
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill();
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.lineWidth = Math.max(1, br * .13);
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = `700 ${Math.max(8, br * 1.25)}px -apple-system,system-ui,sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(a.unread > 9 ? '9+' : String(a.unread), bx, by + .5);
+    }
+    fruitPos[f.app] = { x: p.x, y: p.y, r };
+    hitList.push({ x: p.x, y: p.y, r: r * .86, name: f.name, app: f.app, depth: f._depth });
+  }
+
+  function drawGroundBit(gb, p) {
+    const s = gb.r * p.k;
+    if (gb.type === 'grass') {
+      ctx.strokeStyle = 'rgba(66,112,48,.8)'; ctx.lineWidth = Math.max(1, s * .07);
+      for (let i = 0; i < 3; i++) {
+        const o = (i - 1) * s * .45;
+        ctx.beginPath(); ctx.moveTo(p.x + o, p.y);
+        ctx.quadraticCurveTo(p.x + o - s * .15, p.y - s * .7, p.x + o + (i - 1) * s * .3, p.y - s * 1.15);
+        ctx.stroke();
+      }
+    } else if (gb.type === 'flower') {
+      ctx.fillStyle = 'rgba(255,250,222,.92)';
+      ctx.beginPath(); ctx.arc(p.x, p.y - s * .4, Math.max(1.4, s * .27), 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(240,178,90,.9)';
+      ctx.beginPath(); ctx.arc(p.x, p.y - s * .4, Math.max(.8, s * .11), 0, TAU); ctx.fill();
+    } else if (gb.type === 'stone') {
+      ctx.fillStyle = 'rgba(148,157,136,.8)';
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, s * .85, s * .32, 0, 0, TAU); ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(84,64,38,.32)';
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, s, s * .3, 0, 0, TAU); ctx.fill();
+    }
+  }
+
+  function drawMote(m, cy, sy, t) {
+    const y = ((m.y - t * m.vy) % 6 + 6) % 6 + .12;
+    const p = project({ x: m.x + Math.sin(t * .7 + m.ph) * .38, y, z: m.z }, cy, sy);
+    if (!p) return;
+    const r = Math.max(1, .045 * p.k);
+    ctx.fillStyle = MOTE[m.tone];
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 1.5, r * .7, Math.sin(t + m.ph), 0, TAU); ctx.fill();
+  }
+
+  function render(t) {
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const baseK = Math.min(W * .52, H * .60) * CAM.focal / CAM.z;
+    ctx.clearRect(0, 0, W, H);   // 画布透明，下面透出系统壁纸
+    drawSky(cy, sy);
+    drawFar(cy, sy);
+    drawGround(cy, sy);
+    layoutFruits(cy, sy, baseK);
+    const items = [];
+    groundBits.forEach(gb => {
+      const p = project(gb.p, cy, sy); if (!p || p.d < 6) return;
+      items.push({ depth: p.depth - .05, fn: () => drawGroundBit(gb, p) });
+    });
+    roots.forEach(seg => {
+      const p = project({ x: (seg.a.x + seg.b.x) / 2, y: 0, z: (seg.a.z + seg.b.z) / 2 }, cy, sy);
+      if (p) items.push({ depth: p.depth, fn: () => drawBranch(seg, cy, sy) });
+    });
+    branches.forEach(seg => {
+      const p = project({ x: (seg.a.x + seg.b.x) / 2, y: (seg.a.y + seg.b.y) / 2, z: (seg.a.z + seg.b.z) / 2 }, cy, sy);
+      if (p) items.push({ depth: p.depth, fn: () => drawBranch(seg, cy, sy) });
+    });
+    leaves.forEach(lf => {
+      const p = project(lf.p, cy, sy);
+      if (p && p.d > 3) items.push({ depth: p.depth - .35, fn: () => drawLeaf(lf, cy, sy) });
+    });
+    fruits.forEach(f => {
+      // 固定 id 打破深度平局，避免深度交错时前后层每帧互换造成闪烁
+      if (f._vis) items.push({ depth: f._depth + .62 + f.app * 1e-4, fn: () => drawFruit(f, cy, sy, baseK) });
+    });
+    if (state.petals) motes.forEach(m => {
+      const p = project({ x: m.x, y: m.y, z: m.z }, cy, sy);
+      if (p && p.d > 5) items.push({ depth: p.depth + .75, fn: () => drawMote(m, cy, sy, t) });
+    });
+    items.sort((a, b) => a.depth - b.depth);
+    hitList = [];
+    items.forEach(i => i.fn());
+    hitList.sort((a, b) => b.depth - a.depth);
+  }
+  const normDeg = rad => {
+    let d = (rad * 180 / Math.PI) % 360;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    return d;
+  };
+  let lastReadout = '';
+  function syncUI() {
+    const deg = Math.round(normDeg(state.yaw));
+    $('scaleVal').textContent = state.s.toFixed(2) + '×';
+    $('yawVal').textContent = deg + '°';
+    $('tiltVal').textContent = state.tilt.toFixed(2);
+    $('scaleRange').value = state.s.toFixed(2);
+    $('yawRange').value = deg;
+    $('tiltRange').value = state.tilt.toFixed(2);
+    const txt =
+      `<span class="dim">yaw</span> ${deg}° &nbsp; <span class="dim">tilt</span> ${state.tilt.toFixed(2)} &nbsp; <span class="dim">scale</span> ${state.s.toFixed(2)}<br/>` +
+      `<span class="dim">p' =</span> R_y(yaw) · p &nbsp;→&nbsp; perspective divide<br/>` +
+      `<span class="dim">primitives</span> ${branches.length + roots.length} branches / ${leaves.length} leaves / ${fruits.length} fruits<br/>` +
+      `<span class="dim">apps</span> ${APPS.length} &nbsp; <span class="dim">unread</span> ${APPS.reduce((n, a) => n + a.unread, 0)}<br/>` +
+      `<span class="dim">draw</span> depth sort (far → near) &nbsp; <span class="dim">inverse</span> ${state.inverse ? 'on' : 'off'}`;
+    if (txt !== lastReadout) { $('readout').innerHTML = txt; lastReadout = txt; }
+  }
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1700);
+  }
+
+  // ---------- 应用列表 / 消息通知 / 启动应用 ----------
+  function renderChips() {
+    const box = $('chips');
+    box.innerHTML = APPS.map((a, i) =>
+      `<button class="chip" data-i="${i}" title="${esc(a.bundleId || a.name)}">${esc(a.name)}${a.unread ? `<i>${a.unread > 99 ? '99+' : a.unread}</i>` : ''}</button>`
+    ).join('');
+    box.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => launchApp(+b.dataset.i)));
+    updateAppSource();
+  }
+
+  function updateAppSource() {
+    const el = $('appSource'), cnt = $('appCount');
+    if (el) el.textContent = nativeMode
+      ? `本机真实应用 · 扫描到 ${scannedTotal} 个 .app，挂果 ${APPS.length} 个 · 图标由 NSWorkspace 提取`
+      : appSource;
+    if (cnt) cnt.textContent = String(APPS.length);
+  }
+
+  // ---------- 系统桌面壁纸 / 桌面文件 / 程序坞同步 ----------
+
+  // 内置程序坞的数据源：跟随系统 Dock（默认），或退回果实上的前 8 个应用
+  function dockEntries() {
+    if (DESKTOP.dockSync && DESKTOP.dock.length) {
+      return DESKTOP.dock.map(d => ({
+        name: d.name || '应用', icon: d.icon || '', bundleId: d.bundleId || '',
+        path: d.path || '', running: !!d.running, fromSystem: true
+      }));
+    }
+    return APPS.slice(0, 8).map((a, i) => ({
+      name: a.name, icon: a.icon, bundleId: a.bundleId || '',
+      path: a.path || '', running: false, fromSystem: false, appIndex: i
+    }));
+  }
+
+  function applyWallpaper() {
+    const el = $('wallpaper'), img = $('wallpaperImg');
+    if (!el || !img) return;
+    const on = DESKTOP.useWallpaper && !!DESKTOP.wallpaper;
+    document.body.classList.toggle('wallpaper-on', on);
+    if (!on) { img.removeAttribute('src'); DESKTOP.wallpaperReady = false; return; }
+    const fit = (DESKTOP.wallpaperInfo && DESKTOP.wallpaperInfo.fit) || 'cover';
+    img.style.objectFit = fit === 'stretch' ? 'fill' : fit === 'center' ? 'none' : fit;
+    const src = DESKTOP.wallpaper;
+    if (img.getAttribute('src') === src) return;   // 已解码，不重复加载
+    DESKTOP.wallpaperReady = false;
+    // 用真实 <img> 而不是 CSS background：onload 表示壁纸已解码完成，
+    // 避免 WKWebView 在后台窗口里把背景图解码延后导致截图/界面只剩深色底。
+    img.onload = () => {
+      DESKTOP.wallpaperReady = true;
+      try { render(performance.now() / 1000); } catch (e) { /* 动画循环继续 */ }
+    };
+    img.onerror = () => { DESKTOP.wallpaperReady = false; };
+    img.src = src;
+  }
+
+  // ---------- 桌面显隐：手动开关优先，可跟随 macOS 系统显示状态 ----------
+  function itemsVisible() {
+    return DESKTOP.showItems &&
+      !(DESKTOP.followSystem && DESKTOP.visibility.desktopIconsHidden === true);
+  }
+  function widgetVisible() {
+    return DESKTOP.showWidgets &&
+      !(DESKTOP.followSystem && DESKTOP.visibility.widgetsHidden === true);
+  }
+  function applyWidgetVisibility() {
+    const on = widgetVisible();
+    document.body.classList.toggle('hide-widgets', !on);
+    return on;
+  }
+  function itemKey(it) { return String((it && (it.path || it.name)) || ''); }
+
+  function sanitizeLayout(obj) {
+    const out = {};
+    if (!obj || typeof obj !== 'object') return out;
+    Object.keys(obj).slice(0, 200).forEach(k => {
+      const p = obj[k];
+      if (p && isFinite(+p.x) && isFinite(+p.y))
+        out[k] = { x: clamp(+p.x, 0, 1), y: clamp(+p.y, 0, 1) };
+    });
+    return out;
+  }
+  // 浏览器预览没有原生壳，用 localStorage 让显隐与图标位置也能跨刷新保留
+  function loadLocalDesktopPrefs() {
+    try {
+      const s = JSON.parse(localStorage.getItem('fdDesktopSettings') || '{}');
+      if (typeof s.wallpaper === 'boolean') DESKTOP.useWallpaper = s.wallpaper;
+      if (typeof s.items === 'boolean') DESKTOP.showItems = s.items;
+      if (typeof s.widgets === 'boolean') DESKTOP.showWidgets = s.widgets;
+      if (typeof s.followSystem === 'boolean') DESKTOP.followSystem = s.followSystem;
+      DESKTOP.positions = sanitizeLayout(JSON.parse(localStorage.getItem('fdIconLayout') || '{}'));
+    } catch (e) { /* 隐私模式 / 存储不可用时忽略 */ }
+  }
+  function persistDesktopSettings() {
+    const st = {
+      wallpaper: DESKTOP.useWallpaper, items: DESKTOP.showItems,
+      widgets: DESKTOP.showWidgets, followSystem: DESKTOP.followSystem,
+      dockSync: DESKTOP.dockSync
+    };
+    try { localStorage.setItem('fdDesktopSettings', JSON.stringify(st)); } catch (e) { /* 忽略 */ }
+    postNative({ cmd: 'setDesktopSync', ...st });
+  }
+  function saveIconLayout() {
+    try { localStorage.setItem('fdIconLayout', JSON.stringify(DESKTOP.positions)); } catch (e) { /* 忽略 */ }
+    postNative({ cmd: 'setDesktopSync', layout: DESKTOP.positions });
+  }
+
+  // ---------- 桌面图标：默认 Finder 网格，拖动后自由摆放 ----------
+  function renderDesktopItems() {
+    const box = $('desktopIcons');
+    if (!box) return;
+    const meta = DESKTOP.itemsMeta || {};
+    const iconSize = clamp(Number(meta.iconSize) || 64, 36, 96);
+    DESKTOP.cellW = clamp(iconSize + 12, 68, 100);
+    DESKTOP.cellH = clamp(iconSize + 10, 62, 106);
+    box.style.setProperty('--cell-w', DESKTOP.cellW + 'px');
+    box.style.setProperty('--cell-h', DESKTOP.cellH + 'px');
+    box.style.setProperty('--icon-size', Math.min(iconSize, 40) + 'px');
+    box.classList.toggle('off', !itemsVisible());
+    box.innerHTML = DESKTOP.items.map((it, i) =>
+      `<button class="ditem" data-i="${i}" data-key="${esc(itemKey(it))}" title="${esc(it.name)}（拖动可摆放）">` +
+      (it.thumb || it.icon ? `<img src="${esc(it.thumb || it.icon)}" alt="" draggable="false" />` : '') +
+      `<span>${esc(it.name)}</span></button>`).join('');
+    box.querySelectorAll('.ditem').forEach(attachDesktopItem);
+    layoutDesktopItems();
+  }
+
+  function layoutDesktopItems() {
+    const box = $('desktopIcons');
+    if (!box || !W || !H) return;
+    const cw = DESKTOP.cellW, ch = DESKTOP.cellH;
+    const top = 166, bottom = 110, right = 14;
+    const rows = Math.max(1, Math.floor((H - top - bottom) / ch));
+    box.querySelectorAll('.ditem').forEach((b, i) => {
+      const col = Math.floor(i / rows), row = i % rows;
+      let x = W - right - (col + 1) * cw;
+      let y = top + row * ch;
+      const saved = DESKTOP.positions[b.dataset.key];
+      if (saved) { x = saved.x * W; y = saved.y * H; }
+      b.style.width = cw + 'px'; b.style.height = ch + 'px';
+      moveDesktopItem(b, x, y);
+    });
+  }
+
+  function moveDesktopItem(b, x, y) {
+    const maxX = Math.max(8, W - DESKTOP.cellW - 8);
+    const maxY = Math.max(34, H - DESKTOP.cellH - 96);   // 留出菜单栏与程序坞
+    b.style.left = clamp(x, 8, maxX).toFixed(1) + 'px';
+    b.style.top = clamp(y, 34, maxY).toFixed(1) + 'px';
+  }
+
+  function openDesktopItem(i) {
+    const it = DESKTOP.items[i];
+    if (!it) return;
+    if (!postNative({ cmd: 'openPath', path: it.path }))
+      showToast('浏览器预览不能打开本机文件，请在 .app 中使用');
+  }
+
+  function attachDesktopItem(b) {
+    b.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      itemDrag = { b, id: e.pointerId, sx: e.clientX, sy: e.clientY,
+                   ox: b.offsetLeft, oy: b.offsetTop, moved: false };
+    });
+    // 单击打开真实文件；刚拖过的那一次 click 要吞掉，避免误启动应用
+    b.addEventListener('click', () => {
+      if (b.dataset.dragged === '1') { delete b.dataset.dragged; return; }
+      openDesktopItem(+b.dataset.i);
+    });
+  }
+
+  function syncDesktopControls() {
+    const set = (id, v) => { const el = $(id); if (el) el.checked = !!v; };
+    set('wallpaperOn', DESKTOP.useWallpaper);
+    set('desktopItemsOn', DESKTOP.showItems);
+    set('widgetsOn', DESKTOP.showWidgets);
+    set('followSystemOn', DESKTOP.followSystem);
+    set('dockSyncOn', DESKTOP.dockSync);
+    document.querySelectorAll('button[data-act="dockApp"]').forEach(b =>
+      b.classList.toggle('on', DESKTOP.dockMode === 'app'));
+    document.querySelectorAll('button[data-act="dockSystem"]').forEach(b =>
+      b.classList.toggle('on', DESKTOP.dockMode === 'system'));
+    document.body.classList.toggle('dock-system', DESKTOP.dockMode === 'system');
+    const cnt = $('desktopCount');
+    if (cnt) cnt.textContent = String(DESKTOP.items.length);
+    const el = $('desktopSyncState');
+    if (el) {
+      const wp = DESKTOP.wallpaperInfo || {};
+      const name = wp.path ? String(wp.path).split('/').pop() : '未检测到';
+      const bg = DESKTOP.useWallpaper && DESKTOP.wallpaper
+        ? `${name}（${wp.fit || 'cover'}）` : '已隐藏 · 果实桌面内置背景';
+      const warn = (DESKTOP.access && DESKTOP.access.desktopReadable === false)
+        ? '\n注意：桌面文件夹不可读，请在系统设置中允许果实桌面访问「桌面」' : '';
+      const sys = DESKTOP.visibility || {};
+      const sysText = DESKTOP.followSystem
+        ? `系统小组件${sys.widgetsHidden ? '已隐藏（同步隐藏）' : '显示中'}` +
+          ` · 系统桌面图标${sys.desktopIconsHidden ? '已隐藏（同步隐藏）' : '显示中'}`
+        : '未跟随系统显隐';
+      el.textContent = `壁纸：${bg}\n桌面文件：${DESKTOP.items.length} 个 · 系统程序坞：${DESKTOP.dock.length} 个` +
+        `\n显示：图标${itemsVisible() ? '开' : '关'} · 背景${DESKTOP.useWallpaper ? '开' : '关'} · 小组件${widgetVisible() ? '开' : '关'}` +
+        `\n${sysText} · 自定义位置 ${Object.keys(DESKTOP.positions).length} 个` +
+        `\n当前显示：${DESKTOP.dockMode === 'system' ? '系统程序坞' : '软件自带程序坞'}` +
+        (DESKTOP.dockSync ? '（自动同步系统 Dock）' : '（显示果实应用）') + warn;
+    }
+  }
+
+  // 所有显隐入口（偏好设置 / 菜单 / 右键 / 原生快捷键）共用一条路径
+  function setDesktopFlag(which, val) {
+    const key = { items: 'showItems', wallpaper: 'useWallpaper',
+                  widgets: 'showWidgets', follow: 'followSystem' }[which];
+    if (!key) return false;
+    DESKTOP[key] = !!val;
+    applyWallpaper(); applyWidgetVisibility(); renderDesktopItems(); syncDesktopControls();
+    persistDesktopSettings();
+    const label = { items: '桌面图标', wallpaper: '系统桌面背景',
+                    widgets: '桌面小组件', follow: '跟随系统显隐' }[which];
+    showToast(`${label}已${DESKTOP[key] ? '开启' : '关闭'}`);
+    try { render(performance.now() / 1000); } catch (e) { /* 忽略 */ }
+    return DESKTOP[key];
+  }
+  window.__fruitToggleDesktop = function (which) {
+    if (!which) return false;
+    if (which === 'menuBar') return window.__fruitToggleMenuBar('bar');
+    if (which === 'menuBarTakeover') return window.__fruitToggleMenuBar('takeover');
+    if (which === 'resetIcons') {
+      DESKTOP.positions = {};
+      saveIconLayout(); renderDesktopItems(); syncDesktopControls();
+      showToast('桌面图标已恢复 Finder 默认排列');
+      return 'reset';
+    }
+    if (which === 'refreshDesktop') {
+      if (postNative({ cmd: 'refreshDesktop' })) showToast('正在重新检测系统桌面…');
+      return 'refresh';
+    }
+    if (which === 'prefs') { togglePrefs(); return 'prefs'; }
+    const key = { items: 'showItems', wallpaper: 'useWallpaper',
+                  widgets: 'showWidgets', follow: 'followSystem' }[which];
+    return key ? setDesktopFlag(which, !DESKTOP[key]) : false;
+  };
+
+  // 原生壳一次性注入：壁纸 + 桌面文件 + 显示设置 + 系统显隐 + 自定义图标位置
+  window.applyDesktopSync = function (p) {
+    if (!p || typeof p !== 'object') return false;
+    if (p.wallpaper) {
+      DESKTOP.wallpaperInfo = p.wallpaper;
+      DESKTOP.wallpaper = p.wallpaper.image || '';
+    }
+    if (Array.isArray(p.items)) { DESKTOP.items = p.items; DESKTOP.itemsMeta = p.itemsMeta || {}; }
+    if (p.visibility) DESKTOP.visibility = p.visibility;
+    if (p.layout && Object.keys(p.layout).length) DESKTOP.positions = sanitizeLayout(p.layout);
+    if (p.settings) window.applyDesktopSettings(p.settings, true);
+    if (p.access) DESKTOP.access = p.access;
+    applyWallpaper(); applyWidgetVisibility(); renderDesktopItems(); syncDesktopControls();
+    // 背景/显隐切换后立刻补一帧，后台窗口也能看到正确画面
+    try { render(performance.now() / 1000); } catch (e) { /* 动画循环继续 */ }
+    return true;
+  };
+
+  window.applyDesktopSettings = function (st, quiet) {
+    if (!st || typeof st !== 'object') return false;
+    if (st.useWallpaper !== undefined) DESKTOP.useWallpaper = st.useWallpaper !== false;
+    if (st.showDesktopItems !== undefined) DESKTOP.showItems = st.showDesktopItems !== false;
+    if (st.showWidgets !== undefined) DESKTOP.showWidgets = st.showWidgets !== false;
+    if (st.followSystem !== undefined) DESKTOP.followSystem = st.followSystem !== false;
+    if (st.dockSync !== undefined) DESKTOP.dockSync = st.dockSync !== false;
+    if (st.dockMode) DESKTOP.dockMode = st.dockMode;
+    if (!quiet) {
+      applyWallpaper(); applyWidgetVisibility(); renderDesktopItems(); rebuildDock(); syncDesktopControls();
+      try { render(performance.now() / 1000); } catch (e) { /* 忽略 */ }
+    }
+    return true;
+  };
+
+  window.applyIconLayout = function (layout) {
+    DESKTOP.positions = sanitizeLayout(layout);
+    layoutDesktopItems(); syncDesktopControls();
+    return true;
+  };
+
+  window.applySystemDock = function (list, meta, state) {
+    DESKTOP.dock = Array.isArray(list) ? list : [];
+    DESKTOP.dockMeta = meta || {};
+    if (state && state.dockMode) DESKTOP.dockMode = state.dockMode;
+    if (state && state.dockSync !== undefined) DESKTOP.dockSync = !!state.dockSync;
+    rebuildDock(); syncDesktopControls();
+    return true;
+  };
+
+  // =========================================================================
+  // 右上角系统菜单栏：接管苹果原生状态项，支持单项显隐与拖动排序
+  // 数据来源全部由原生层 applySystemMenuBar 注入：控制中心偏好、旧式菜单扩展、
+  // 当前输入源、辅助功能枚举到的第三方状态项。浏览器预览不编造系统图标。
+  // =========================================================================
+
+  const MB_SYMBOLS = {
+    wifi: '<path d="M2 7.5a12 12 0 0 1 16 0"/><path d="M5 11a8 8 0 0 1 10 0"/><path d="M8 14.3a3.6 3.6 0 0 1 4 0"/><circle class="solid" cx="10" cy="17" r="1.1"/>',
+    bluetooth: '<path d="M10 2v16"/><path d="M5.5 6.5L14 10l-4.5 8"/><path d="M5.5 13.5L14 10l-4.5-8"/>',
+    battery: '<rect x="2" y="6" width="15" height="8" rx="2"/><path d="M18.5 9v2"/><rect class="solid" x="4" y="8" width="8" height="4" rx="1"/>',
+    volume: '<path d="M3 8h3l4-3v10l-4-3H3z"/><path d="M13 7a5 5 0 0 1 0 6"/><path d="M15.5 4.5a8.5 8.5 0 0 1 0 11"/>',
+    controlcenter: '<rect x="2" y="3" width="16" height="14" rx="4"/><path d="M6 7h3M11 7h3M6 13h3M11 13h3"/>',
+    spotlight: '<circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L18 18"/>',
+    clock: '<circle cx="10" cy="10" r="7.5"/><path d="M10 6v4.4l3 1.8"/>',
+    focus: '<path d="M15.5 12.8A6.5 6.5 0 0 1 7.2 4.5a6.5 6.5 0 1 0 8.3 8.3z"/>',
+    airdrop: '<path d="M3 13a7 7 0 0 1 14 0"/><path d="M6 13a4 4 0 0 1 8 0"/><circle class="solid" cx="10" cy="16" r="1"/>',
+    mirror: '<rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 16h6M10 13.5V16"/>',
+    brightness: '<circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.4 4.4l1.4 1.4M14.2 14.2l1.4 1.4M15.6 4.4l-1.4 1.4M5.8 14.2l-1.4 1.4"/>',
+    accessibility: '<circle cx="10" cy="4.5" r="1.6"/><path d="M4 8h12M10 8v4l-3 5M10 12l3 5"/>',
+    music: '<path d="M8 14V4l9-2v10"/><circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="13" r="2.5"/>',
+    stage: '<rect x="2" y="3" width="11" height="14" rx="2"/><path d="M15 6h3v8h-3"/>',
+    siri: '<circle cx="10" cy="10" r="7.5"/><path d="M6 11c1-3 3-4 4-2s3 2 4-1"/>',
+    vpn: '<path d="M10 2l7 3v5c0 4.5-3 7.5-7 8-4-.5-7-3.5-7-8V5z"/><path d="M7 10h6M10 7v6"/>',
+    timemachine: '<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/><path d="M3 10a7 7 0 0 1 2-5"/>',
+    user: '<circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/>',
+    inputsource: '<rect x="2" y="4" width="16" height="12" rx="2"/><path d="M6 8h8M6 11h5M6 14h3"/>',
+    generic: '<circle cx="10" cy="10" r="7"/><circle class="solid" cx="10" cy="10" r="2"/>'
+  };
+
+  function mbIcon(it) {
+    if (it.icon) return `<img src="${esc(it.icon)}" alt="" draggable="false" />`;
+    return `<svg viewBox="0 0 20 20" aria-hidden="true">${MB_SYMBOLS[it.symbol] || MB_SYMBOLS.generic}</svg>`;
+  }
+  function mbSourceShort(src) {
+    const s = String(src || '');
+    if (/controlcenter/i.test(s)) return '控制中心';
+    if (/systemuiserver/i.test(s)) return '系统扩展';
+    if (/accessibility/i.test(s)) return '状态栏应用';
+    if (/text input/i.test(s)) return '输入源';
+    return s ? '系统' : '预览';
+  }
+  function currentClockText() {
+    const d = new Date();
+    const wk = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+    return `${d.getMonth() + 1}月${d.getDate()}日 ${wk} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+  function mbFind(id) { return MENUBAR.items.find(it => it.id === id); }
+  function mbActionPayload(it) {
+    return {
+      cmd: 'menuBarAction', id: it.id, name: it.name,
+      kind: it.kind || 'settings', settings: it.settings || '',
+      bundleId: it.bundleId || '', path: it.path || '',
+      pid: it.axPid || it.pid || 0,
+      axIndex: (it.axIndex === undefined ? -1 : it.axIndex)
+    };
+  }
+  function mbTitle(it) {
+    let s = String(it.name || '状态图标');
+    if (it.id === 'clock') s = '日期与时间 · ' + currentClockText();
+    else if (it.text) s += ' · ' + it.text;
+    if (it.systemVisible === false) s += '（系统已隐藏，界面单独显示）';
+    return s + '\n来源：' + (it.source || '系统') + ' · 拖动排序 · 右键管理 · 点击执行系统动作';
+  }
+  function sanitizeMBHidden(obj) {
+    const out = {};
+    if (!obj || typeof obj !== 'object') return out;
+    Object.keys(obj).slice(0, 120).forEach(k => {
+      if (typeof k === 'string' && k.length <= 128 && obj[k]) out[k] = true;
+    });
+    return out;
+  }
+
+  // 系统顺序（items 数组）+ 用户拖动顺序（order）合成完整序列
+  function menuBarOrderedItems() {
+    const byId = new Map(MENUBAR.items.map(it => [it.id, it]));
+    const ordered = [], seen = new Set();
+    MENUBAR.order.forEach(id => {
+      const it = byId.get(id);
+      if (it && !seen.has(id)) { ordered.push(it); seen.add(id); }
+    });
+    MENUBAR.items.forEach(it => { if (!seen.has(it.id)) { ordered.push(it); seen.add(it.id); } });
+    MENUBAR.order = ordered.map(it => it.id);
+    return ordered;
+  }
+  function menuBarVisible(it) {
+    if (!MENUBAR.showBar) return false;
+    if (MENUBAR.hidden[it.id]) return false;
+    if (MENUBAR.followSystem && it.systemVisible === false) return false;
+    return true;
+  }
+
+  function renderMenuBar() {
+    const box = $('menuExtras');
+    if (!box) return;
+    document.body.classList.toggle('menubar-off', !MENUBAR.showBar);
+    if (!MENUBAR.items.length) {
+      box.innerHTML = `<span class="menu-extra" style="opacity:.6">${MENUBAR.source === 'preview'
+        ? '等待系统菜单栏同步…（浏览器预览不连接系统）' : '未检测到系统状态项'}</span>`;
+      return;
+    }
+    const ordered = menuBarOrderedItems();
+    box.innerHTML = ordered.map(it => {
+      const text = it.id === 'clock' ? currentClockText()
+        : ((it.symbol === 'battery' || it.symbol === 'inputsource') && it.text ? esc(it.text) : '');
+      return `<span class="menu-extra" data-id="${esc(it.id)}" title="${esc(mbTitle(it))}"` +
+        `${menuBarVisible(it) ? '' : ' style="display:none"'}>${mbIcon(it)}` +
+        (text ? `<span class="lbl">${text}</span>` : '') +
+        (it.systemVisible === false ? '<i class="sysdot"></i>' : '') + '</span>';
+    }).join('');
+    box.querySelectorAll('.menu-extra[data-id]').forEach(attachMenuExtra);
+  }
+
+  function renderMenuBarList() {
+    const box = $('menuBarList');
+    if (!box) return;
+    if (!MENUBAR.items.length) {
+      box.innerHTML = `<div class="src-row"><span class="dot"></span><span class="nm">${
+        MENUBAR.source === 'preview' ? '浏览器预览：未连接系统菜单栏' : '系统未返回状态项'}</span></div>`;
+      return;
+    }
+    box.innerHTML = menuBarOrderedItems().map(it =>
+      `<div class="mb-row ${menuBarVisible(it) ? '' : 'off'}" data-id="${esc(it.id)}" title="${esc(mbTitle(it))}">` +
+      `<span class="grip">⋮⋮</span><span class="mi">${mbIcon(it)}</span>` +
+      `<span class="nm">${esc(it.name)}${it.systemVisible === false ? ' · 系统隐藏' : ''}</span>` +
+      `<span class="src" title="${esc(it.source)}">${esc(mbSourceShort(it.source))}</span>` +
+      `<input type="checkbox" data-mb="${esc(it.id)}" ${menuBarVisible(it) ? 'checked' : ''} title="显示 / 隐藏此小图标" />` +
+      `</div>`).join('');
+    box.querySelectorAll('.mb-row').forEach(attachMbRow);
+    box.querySelectorAll('input[data-mb]').forEach(cb =>
+      cb.addEventListener('change', () => setMenuBarItemHidden(cb.dataset.mb, !cb.checked)));
+  }
+
+  function syncMenuBarControls() {
+    const set = (id, v) => { const el = $(id); if (el) el.checked = !!v; };
+    set('menuBarTakeoverOn', MENUBAR.takeover);
+    set('menuBarBarOn', MENUBAR.showBar);
+    set('menuBarFollowSystemOn', MENUBAR.followSystem);
+    const total = MENUBAR.items.length;
+    const visible = MENUBAR.items.filter(menuBarVisible).length;
+    const cnt = $('menuBarCount');
+    if (cnt) cnt.textContent = `${visible}/${total}`;
+    const perm = $('menuBarPerm');
+    if (perm) perm.classList.toggle('show', MENUBAR.source === 'native' && MENUBAR.meta.axTrusted === false);
+    const el = $('menuBarState');
+    if (el) {
+      const m = MENUBAR.meta || {};
+      const lines = [
+        `来源：${MENUBAR.source === 'native' ? 'macOS 真实状态项' : '浏览器预览（未连接系统）'}`,
+        `同步 ${total} 项 · 当前显示 ${visible} 项 · 系统隐藏 ${m.systemHiddenCount === undefined ? '—' : m.systemHiddenCount} 项`,
+        `控制中心 ${m.controlCenterItems === undefined ? '—' : m.controlCenterItems} · 第三方 ${m.thirdPartyItems === undefined ? '—' : m.thirdPartyItems}`,
+        `顺序：${MENUBAR.customOrder ? '自定义（拖动保存）' : '跟随系统位置'} · 接管：${MENUBAR.takeover ? '开' : '关'}`,
+        m.axTrusted === false ? '辅助功能未授权：第三方状态项未读取' :
+          (m.axTrusted === true ? '辅助功能已授权：已枚举系统状态栏' : '')
+      ];
+      el.textContent = lines.filter(Boolean).join('\n');
+    }
+  }
+
+  function loadLocalMenuBarPrefs() {
+    try {
+      const s = JSON.parse(localStorage.getItem('fdMenuBarState') || '{}');
+      MENUBAR.hidden = sanitizeMBHidden(s.hidden);
+      if (Array.isArray(s.order)) MENUBAR.order = s.order.filter(x => typeof x === 'string' && x.length <= 128).slice(0, 120);
+      if (typeof s.showBar === 'boolean') MENUBAR.showBar = s.showBar;
+      if (typeof s.followSystem === 'boolean') MENUBAR.followSystem = s.followSystem;
+      if (typeof s.takeover === 'boolean') MENUBAR.takeover = s.takeover;
+    } catch (e) { /* 隐私模式忽略 */ }
+  }
+  function persistMenuBar() {
+    const st = {
+      hidden: MENUBAR.hidden, order: MENUBAR.order,
+      showBar: MENUBAR.showBar, followSystem: MENUBAR.followSystem,
+      takeover: MENUBAR.takeover, customOrder: MENUBAR.customOrder
+    };
+    try { localStorage.setItem('fdMenuBarState', JSON.stringify(st)); } catch (e) { /* 忽略 */ }
+    postNative({ cmd: 'setMenuBar', ...st });
+  }
+  function renderMenuBarAll() { renderMenuBar(); renderMenuBarList(); syncMenuBarControls(); }
+  function setMenuBarFlag(key, val, label) {
+    if (!(key in MENUBAR)) return false;
+    MENUBAR[key] = !!val;
+    persistMenuBar(); renderMenuBarAll();
+    showToast(`${label}已${MENUBAR[key] ? '开启' : '关闭'}`);
+    return MENUBAR[key];
+  }
+  function setMenuBarItemHidden(id, hidden) {
+    const it = mbFind(id);
+    if (!it) return false;
+    if (hidden) MENUBAR.hidden[id] = true; else delete MENUBAR.hidden[id];
+    // 系统本来隐藏的项要强制显示时，必须退出「跟随系统显隐」，否则开关看起来无效
+    if (!hidden && it.systemVisible === false && MENUBAR.followSystem) {
+      MENUBAR.followSystem = false;
+      showToast('已退出「跟随系统显隐」，可单独显示系统隐藏的项目');
+    } else {
+      showToast(`「${it.name}」已${hidden ? '隐藏' : '显示'}`);
+    }
+    persistMenuBar(); renderMenuBarAll();
+    return true;
+  }
+
+  window.applySystemMenuBar = function (list, meta, state) {
+    if (!Array.isArray(list)) return false;
+    MENUBAR.items = list.filter(it => it && typeof it.id === 'string').slice(0, 120).map(it => ({ ...it }));
+    MENUBAR.meta = (meta && typeof meta === 'object') ? meta : {};
+    MENUBAR.source = 'native';
+    if (!MENUBAR.stateApplied && state) window.applyMenuBarState(state, true);
+    else renderMenuBarAll();
+    return true;
+  };
+  // 原生 UserDefaults 是权威副本；setMenuBar 后会广播给所有窗口
+  window.applyMenuBarState = function (st, quiet) {
+    if (!st || typeof st !== 'object') return false;
+    MENUBAR.hidden = sanitizeMBHidden(st.hidden);
+    if (Array.isArray(st.order)) MENUBAR.order = st.order.filter(x => typeof x === 'string' && x.length <= 128).slice(0, 120);
+    if (typeof st.showBar === 'boolean') MENUBAR.showBar = st.showBar;
+    if (typeof st.followSystem === 'boolean') MENUBAR.followSystem = st.followSystem;
+    if (typeof st.takeover === 'boolean') MENUBAR.takeover = st.takeover;
+    if (typeof st.customOrder === 'boolean') MENUBAR.customOrder = st.customOrder;
+    MENUBAR.stateApplied = true;
+    renderMenuBarAll();
+    if (!quiet) return true;
+    return true;
+  };
+  window.__fruitToggleMenuBar = function (action) {
+    switch (action) {
+      case 'takeover': return setMenuBarFlag('takeover', !MENUBAR.takeover, '接管系统菜单栏');
+      case 'bar': return setMenuBarFlag('showBar', !MENUBAR.showBar, '右上角小图标栏');
+      case 'follow': return setMenuBarFlag('followSystem', !MENUBAR.followSystem, '跟随系统显隐');
+      case 'reset':
+        MENUBAR.hidden = {}; MENUBAR.order = []; MENUBAR.showBar = true; MENUBAR.followSystem = true;
+        MENUBAR.customOrder = false;
+        persistMenuBar(); renderMenuBarAll();
+        showToast('小图标已恢复系统顺序与默认显隐');
+        return 'reset';
+      case 'manage': {
+        const p = $('panel'), c = $('menuBarCard');
+        if (p) p.classList.add('open');
+        if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest' });
+        return 'manage';
+      }
+      case 'refresh':
+        if (postNative({ cmd: 'refreshMenuBar' })) showToast('正在重新检测系统菜单栏状态项…');
+        else showToast('浏览器预览不连接系统菜单栏');
+        return 'refresh';
+      case 'access':
+        if (!postNative({ cmd: 'requestAccessibility' })) showToast('请在 macOS App 中授权辅助功能');
+        return 'access';
+      default: return false;
+    }
+  };
+  window.__fruitAccessibility = function (granted) {
+    showToast(granted ? '辅助功能已授权，正在重新枚举状态项' : '请在系统设置中允许果实桌面使用辅助功能，然后重启 App');
+    if (granted) postNative({ cmd: 'refreshMenuBar' });
+    syncMenuBarControls();
+    return !!granted;
+  };
+  window.__fruitMenuBarActionFailed = name =>
+    showToast(`未能打开「${name}」对应的系统设置，请检查系统版本`);
+  window.__fruitMenuBarProbe = () => ({
+    total: MENUBAR.items.length,
+    allIds: [...document.querySelectorAll('#menuExtras .menu-extra[data-id]')].map(n => n.dataset.id),
+    visibleIds: [...document.querySelectorAll('#menuExtras .menu-extra[data-id]')]
+      .filter(n => n.style.display !== 'none').map(n => n.dataset.id),
+    rowIds: [...document.querySelectorAll('#menuBarList .mb-row')].map(n => n.dataset.id),
+    rows: document.querySelectorAll('#menuBarList .mb-row').length,
+    hidden: { ...MENUBAR.hidden }, order: [...MENUBAR.order],
+    showBar: MENUBAR.showBar, followSystem: MENUBAR.followSystem,
+    takeover: MENUBAR.takeover, customOrder: MENUBAR.customOrder,
+    stateApplied: MENUBAR.stateApplied,
+    source: MENUBAR.source, meta: MENUBAR.meta,
+    barOff: document.body.classList.contains('menubar-off'),
+    permShown: !!($('menuBarPerm') && $('menuBarPerm').classList.contains('show')),
+    stateText: $('menuBarState') ? $('menuBarState').textContent : ''
+  });
+
+  function attachMenuExtra(el) {
+    el.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      mbDrag = { kind: 'bar', box: $('menuExtras'), el, id: e.pointerId,
+                 sx: e.clientX, sy: e.clientY, moved: false };
+    });
+    el.addEventListener('click', () => {
+      if (Date.now() < mbSuppressClickUntil) return;
+      const it = mbFind(el.dataset.id);
+      if (!it) return;
+      if (!postNative(mbActionPayload(it)))
+        showToast('浏览器预览不能触发系统菜单栏动作，请在 .app 中使用');
+    });
+    el.addEventListener('contextmenu', e => {
+      e.preventDefault(); e.stopPropagation();
+      const it = mbFind(el.dataset.id), pop = $('mbPop');
+      if (!pop) return;
+      pop.dataset.id = el.dataset.id || '';
+      const hideBtn = pop.querySelector('[data-mb-act="hide"]');
+      if (hideBtn) hideBtn.textContent = it && menuBarVisible(it) ? '隐藏此图标' : '显示此图标';
+      pop.style.left = clamp(e.clientX, 6, Math.max(6, innerWidth - 236)) + 'px';
+      pop.style.top = clamp(e.clientY, 6, Math.max(6, innerHeight - 230)) + 'px';
+      pop.classList.add('open');
+    });
+  }
+  function attachMbRow(row) {
+    row.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('input')) return;
+      mbDrag = { kind: 'list', box: $('menuBarList'), el: row, id: e.pointerId,
+                 sx: e.clientX, sy: e.clientY, moved: false };
+    });
+  }
+  function mbDropClear(box) {
+    box.querySelectorAll('.drop-before,.drop-after').forEach(n =>
+      n.classList.remove('drop-before', 'drop-after'));
+  }
+  function mbReorder(d, x, y) {
+    const box = d.box, el = d.el;
+    const boxRect = box.getBoundingClientRect();
+    if (boxRect.width < 1 && boxRect.height < 1) return;   // 面板/栏不可见时不重排
+    const sel = d.kind === 'bar' ? '.menu-extra[data-id]' : '.mb-row';
+    const nodes = [...box.querySelectorAll(sel)].filter(n => n !== el && n.style.display !== 'none');
+    let target = null, after = false;
+    for (const n of nodes) {
+      const r = n.getBoundingClientRect();
+      const mid = d.kind === 'bar' ? r.left + r.width / 2 : r.top + r.height / 2;
+      const pos = d.kind === 'bar' ? x : y;
+      if (pos < mid) { target = n; after = false; break; }
+      target = n; after = true;
+    }
+    mbDropClear(box);
+    if (!target) return;
+    target.classList.add(after ? 'drop-after' : 'drop-before');
+    if (after) { if (el !== target.nextSibling) box.insertBefore(el, target.nextSibling); }
+    else if (el !== target.previousSibling) box.insertBefore(el, target);
+  }
+  document.addEventListener('pointermove', e => {
+    if (!mbDrag || mbDrag.id !== e.pointerId) return;
+    const dx = e.clientX - mbDrag.sx, dy = e.clientY - mbDrag.sy;
+    if (!mbDrag.moved && Math.hypot(dx, dy) < 5) return;
+    if (!mbDrag.moved) { mbDrag.moved = true; mbDrag.el.classList.add('dragging'); }
+    mbReorder(mbDrag, e.clientX, e.clientY);
+  });
+  document.addEventListener('pointerup', e => {
+    if (!mbDrag || mbDrag.id !== e.pointerId) return;
+    const d = mbDrag; mbDrag = null;
+    d.el.classList.remove('dragging'); mbDropClear(d.box);
+    if (!d.moved) return;
+    mbSuppressClickUntil = Date.now() + 500;
+    MENUBAR.order = [...d.box.querySelectorAll(d.kind === 'bar' ? '.menu-extra[data-id]' : '.mb-row')]
+      .map(n => n.dataset.id).filter(Boolean);
+    MENUBAR.customOrder = true;
+    persistMenuBar(); renderMenuBarAll();
+    showToast('小图标顺序已保存 · 重启 App 后仍保留');
+  });
+  document.addEventListener('pointercancel', () => {
+    if (mbDrag) { mbDrag.el.classList.remove('dragging'); mbDropClear(mbDrag.box); mbDrag = null; }
+  });
+
+  // 顶栏管理按钮、右键菜单、偏好设置开关
+  const mbManageBtn = $('menuBarManage');
+  if (mbManageBtn) mbManageBtn.addEventListener('click', e => {
+    e.stopPropagation(); window.__fruitToggleMenuBar('manage');
+  });
+  const mbPop = $('mbPop');
+  if (mbPop) mbPop.querySelectorAll('button[data-mb-act]').forEach(b =>
+    b.addEventListener('click', () => {
+      const id = mbPop.dataset.id || '';
+      mbPop.classList.remove('open');
+      switch (b.dataset.mbAct) {
+        case 'hide': {
+          const it = mbFind(id);
+          if (it) setMenuBarItemHidden(id, menuBarVisible(it));
+          break;
+        }
+        case 'manage': window.__fruitToggleMenuBar('manage'); break;
+        case 'reset': window.__fruitToggleMenuBar('reset'); break;
+        case 'takeover': window.__fruitToggleMenuBar('takeover'); break;
+        case 'refresh': window.__fruitToggleMenuBar('refresh'); break;
+      }
+    }));
+  document.addEventListener('pointerdown', e => {
+    const pop = $('mbPop');
+    if (pop && pop.classList.contains('open') && !pop.contains(e.target) &&
+        !(e.target instanceof Element && e.target.closest('.menu-extra'))) pop.classList.remove('open');
+  }, true);
+  [['menuBarTakeoverOn', 'takeover', '接管系统菜单栏'],
+   ['menuBarBarOn', 'showBar', '右上角小图标栏'],
+   ['menuBarFollowSystemOn', 'followSystem', '跟随系统显隐']].forEach(([id, key, label]) => {
+    const el = $(id);
+    if (el) el.addEventListener('change', () => setMenuBarFlag(key, el.checked, label));
+  });
+  loadLocalMenuBarPrefs();
+  renderMenuBarAll();
+
+  function rebuildDock() {
+    const dock = $('dock'), sep = dock.querySelector('.sep');
+    if (!sep) return;
+    dock.querySelectorAll('button').forEach(b => b.remove());
+    dockEntries().forEach(entry => {
+      const b = document.createElement('button');
+      b.title = entry.name + (entry.fromSystem ? ' · 系统程序坞' : ' · 果实桌面');
+      const img = document.createElement('img');
+      img.alt = entry.name;
+      if (entry.icon) img.src = entry.icon;
+      b.appendChild(img);
+      if (entry.running) {
+        const dot = document.createElement('i');
+        dot.className = 'run'; dot.title = '正在运行';
+        b.appendChild(dot);
+      }
+      b.addEventListener('click', () => {
+        if (!entry.fromSystem && entry.appIndex !== undefined) {
+          launchApp(entry.appIndex); return;
+        }
+        if (entry.bundleId || entry.path) {
+          if (!postNative({ cmd: 'launch', name: entry.name, bundleId: entry.bundleId,
+                            path: entry.path, scheme: '', aliases: [entry.name] }))
+            showToast('浏览器预览不能启动本机应用');
+        } else showToast('无法启动：缺少应用信息');
+      });
+      dock.insertBefore(b, sep);
+    });
+    syncDesktopControls();
+  }
+
+  function refreshApps(step) {
+    appLimit = clamp(appLimit + (step || 0), 8, 48);
+    if (!postNative({ cmd: 'refreshApps', limit: appLimit })) {
+      showToast('浏览器预览：打包成 .app 后可扫描本机应用');
+    } else {
+      showToast(`正在重新扫描本机应用（挂果 ${appLimit} 个）…`);
+    }
+  }
+
+  function hideNotice() {
+    noticeApp = -1; noticeMsgId = null;
+    $('notice').classList.remove('show');
+  }
+
+  // 消息气泡跟随果实的投影位置，空间旋转时一起移动
+  // noticeApp = -1 表示这条真实消息暂时没找到对应果实：气泡仍要显示，挂在树冠中部
+  function placeNotice() {
+    if (noticeMsgId === null) return;
+    const p = noticeApp >= 0 ? fruitPos[noticeApp] : null;
+    const anchor = p || { x: W * .5, y: H * .44, r: 26 };
+    const n = $('notice'), w = 264, h = 92;
+    const left = clamp(anchor.x - 30, 14, Math.max(14, W - w - 14));
+    // 避开顶部菜单栏、底部 Dock 与右上角小组件
+    const safeTop = 40, safeBottom = Math.max(safeTop, H - h - 110);
+    let top = anchor.y - anchor.r - h - 22;
+    if (top < safeTop) top = anchor.y + anchor.r + 14;
+    if (left > W - w - 210 && top < 190) top = 200;
+    top = clamp(top, safeTop, safeBottom);
+    n.style.left = left.toFixed(1) + 'px';
+    n.style.top = top.toFixed(1) + 'px';
+  }
+
+  function fmtTime(ms) {
+    if (!ms || !isFinite(ms)) return '';
+    const d = new Date(ms), now = new Date();
+    const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    return d.toDateString() === now.toDateString() ? hm : `${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
+  }
+
+  // 系统通知库里第三方 App 的标识与桌面 .app 的 CFBundleIdentifier 常常不一致：
+  // 微信就有 com.tencent.xinWeChat / com.tencent.WeChatMac / com.tencent.mm 多种写法，
+  // 通知记录里也可能只留下 "xinWeChat"、"WeChat" 这类名字。归一后微信消息才能落到微信果实上。
+  const MSG_APP_ALIASES = [
+    { name: '微信',     keys: ['wechat','xinwechat','wechatmac','weixin','com.tencent.mm','微信','微訊'] },
+    { name: '企业微信', keys: ['wxwork','wework','企业微信','企業微信'] },
+    { name: 'QQ',       keys: ['com.tencent.qq','mqq','qq','腾讯qq','騰訊qq'] },
+    { name: '信息',     keys: ['mobilesms','imessage','com.apple.ichat','com.apple.messages','messages','sms','信息','訊息'] },
+    { name: '邮件',     keys: ['com.apple.mail','mail','邮件','郵件'] },
+    { name: '日历',     keys: ['com.apple.ical','calendar','日历','日曆'] },
+    { name: '提醒事项', keys: ['com.apple.reminders','reminders','提醒事项','提醒'] },
+    { name: '备忘录',   keys: ['com.apple.notes','notes','备忘录','備忘錄'] },
+    { name: '钉钉',     keys: ['dingtalk','钉钉','釘釘'] },
+    { name: '飞书',     keys: ['lark','feishu','飞书','飛書'] },
+    { name: '腾讯会议', keys: ['tencentmeeting','wemeet','腾讯会议','騰訊會議'] },
+    { name: 'Telegram', keys: ['telegram','tdesktop'] },
+    { name: 'Slack',    keys: ['slack','tinyspeck'] },
+    { name: 'Zoom',     keys: ['zoom'] },
+    { name: 'WhatsApp', keys: ['whatsapp'] },
+    { name: 'Line',     keys: ['jp.naver.line','line'] },
+    { name: 'Safari',   keys: ['com.apple.safari','safari'] },
+    { name: '照片',     keys: ['com.apple.photos','photos','照片'] },
+    { name: 'FaceTime', keys: ['facetime'] },
+    { name: '天气',     keys: ['com.apple.weather','weather','天气'] },
+    { name: '时钟',     keys: ['com.apple.clock','clock','时钟'] }
+  ];
+
+  // 短词只认独立分段，避免 qq 误伤 QQ音乐、mail 误伤 Gmail
+  function canonicalAppFor(raw) {
+    const s = String(raw || '').toLowerCase().trim();
+    if (!s) return '';
+    const segs = s.split(/[.\s_\-/:]+/).filter(Boolean);
+    for (const a of MSG_APP_ALIASES) {
+      if (a.keys.some(k => k.length <= 4 ? segs.indexOf(k) >= 0 : s.indexOf(k) >= 0)) return a.name;
+    }
+    return '';
+  }
+
+  function appMatchesCanon(a, canon) {
+    if (!canon) return false;
+    const c = canon.toLowerCase();
+    const fields = [a.name, a.bundleName, a.bundleId, a.path]
+      .filter(Boolean).map(v => String(v).toLowerCase());
+    const aliases = [a.name, a.bundleName, ...(MAC_ALIASES[a.name] || [])]
+      .filter(Boolean).map(v => String(v).toLowerCase());
+    if (aliases.indexOf(c) >= 0) return true;
+    return fields.some(v => v.indexOf(c) >= 0 || canonicalAppFor(v) === canon);
+  }
+
+  // 真实消息按 Bundle ID 归属果实；再按别名归一、应用名匹配；仍找不到则气泡兜底显示
+  function appIndexForMessage(m) {
+    if (!m) return -1;
+    // 原生应用清单常晚于首轮消息注入，旧缓存索引会指向 demo 应用，必须失效重算
+    if (m._k !== undefined && m._i !== undefined) {
+      const a = APPS[m._i];
+      if (a && (a.bundleId || a.name) === m._k) return m._i;
+      delete m._i; delete m._k;
+    }
+    const bid = String(m.bundleId || '').toLowerCase().trim();
+    let i = bid ? APPS.findIndex(a => String(a.bundleId || '').toLowerCase() === bid) : -1;
+    const canon = canonicalAppFor(m.bundleId) || canonicalAppFor(m.appName)
+               || canonicalAppFor(m.title) || canonicalAppFor(m.source);
+    if (i < 0 && canon) i = APPS.findIndex(a => appMatchesCanon(a, canon));
+    if (i < 0) {
+      const key = String(m.appName || '').toLowerCase().trim();
+      if (key) i = APPS.findIndex(a => {
+        const names = [a.name, a.bundleName, ...(MAC_ALIASES[a.name] || [])]
+          .filter(Boolean).map(v => String(v).toLowerCase());
+        return names.some(n => n && (key.indexOf(n) >= 0 || n.indexOf(key) >= 0));
+      });
+    }
+    return i;
+  }
+
+  function assignMessage(m) {
+    const i = appIndexForMessage(m);
+    // 归属失败不缓存：随后注入的本机应用清单可能正好包含这个 App
+    if (i < 0) { delete m._i; delete m._k; return -1; }
+    m._i = i; m._k = APPS[i].bundleId || APPS[i].name;
+    return i;
+  }
+
+  // 每个应用的消息列表与未读数完全由真实消息重算
+  function recomputeUnread() {
+    APPS.forEach(a => { a.msgs = []; a.unread = 0; });
+    SYS_MESSAGES.forEach(m => {
+      const i = assignMessage(m);
+      if (i < 0) return;
+      APPS[i].msgs.push(m);
+      if (!READ_IDS.has(m.id)) APPS[i].unread++;
+    });
+    APPS.forEach(a => a.msgs.sort((x, y) => y.time - x.time));
+  }
+
+  function markReadLocal(ids) {
+    if (!ids || !ids.length) return;
+    ids.forEach(id => READ_IDS.add(id));
+    postNative({ cmd: 'markRead', ids });
+    recomputeUnread(); renderChips(); updateMessagePanel(); syncUI();
+  }
+
+  function markAllRead() {
+    const ids = SYS_MESSAGES.filter(m => !READ_IDS.has(m.id)).map(m => m.id);
+    if (ids.length) {
+      ids.forEach(id => READ_IDS.add(id));
+      postNative({ cmd: 'markAllRead' });
+      recomputeUnread(); renderChips(); updateMessagePanel(); syncUI();
+    }
+    hideNotice();
+    showToast(ids.length ? `已把 ${ids.length} 条真实消息标记为已读` : '当前没有未读消息');
+  }
+
+  function updateMessagePanel() {
+    const src = $('msgSources');
+    const meta = MSG_META || {}, sources = meta.sources || {};
+    const rows = Object.keys(SOURCE_LABEL).map(k => {
+      const s = sources[k] || { state: 'checking', count: 0 };
+      const st = s.state || 'checking';
+      const cls = st === 'ok' ? 'ok' : (st === 'needs-access' ? '' : 'muted');
+      const count = st === 'ok' && s.count ? ` · ${s.count} 条` : '';
+      return `<div class="src-row ${cls}"><i class="dot"></i><span class="nm">${SOURCE_LABEL[k]}</span>` +
+             `<span class="st">${SOURCE_STATE[st] || st}${count}</span></div>`;
+    }).join('');
+    if (src) src.innerHTML = rows;
+    const unread = SYS_MESSAGES.filter(m => !READ_IDS.has(m.id)).length;
+    if ($('msgCount')) $('msgCount').textContent = String(unread);
+    const hint = $('msgHint');
+    if (hint) {
+      if (!IN_NATIVE) hint.textContent = '浏览器预览不连接系统数据。打包成 macOS App 后，这里只显示真实短信、通知记录、日程与提醒。';
+      else if (messageConnected) {
+        const fda = meta.fda === 'granted';
+        hint.textContent = fda
+          ? `已接入系统数据 · 共 ${SYS_MESSAGES.length} 条真实消息，${unread} 条未读。每 8 秒自动刷新。`
+          : `完全磁盘访问权限未开启：信息 App 与系统通知记录暂不可读。点「授权完全磁盘访问…」，在系统设置中打开本 App 的开关后回来刷新。`;
+      } else hint.textContent = '正在连接系统消息源…';
+    }
+    const act = $('msgActivity');
+    if (act) {
+      const list = (meta.activities || []).slice(0, 3).map(a =>
+        `<div><b>${esc(a.app)}</b> ${esc(a.verb)} · ${fmtTime(a.time)}</div>`).join('');
+      act.innerHTML = list ? '<div style="margin-bottom:3px;opacity:.7">最近系统活动（真实事件，不计未读）</div>' + list : '';
+    }
+    updateAccessBar();
+  }
+
+  // 消息读不到时，界面上常驻说明原因（而不是一闪而过的 toast）
+  let accessMode = '';
+  function updateAccessBar() {
+    const bar = $('accessBar');
+    if (!bar) return;
+    accessMode = !IN_NATIVE ? 'preview'
+      : (messageConnected && MSG_META.fda === 'missing' ? 'fda' : '');
+    bar.classList.toggle('show', !!accessMode);
+    if (!accessMode) return;
+    const g = $('accessGrant'), r = $('accessRefresh');
+    if (accessMode === 'preview') {
+      $('accessTitle').textContent = '这是网页预览，不会收到真实消息';
+      $('accessDesc').textContent =
+        '浏览器预览页不连接 macOS 通知数据。请打开已安装的「果实桌面」App，微信来消息时才会弹出消息窗口。';
+      g.textContent = '知道了'; r.style.display = 'none';
+    } else {
+      $('accessTitle').textContent = '读不到微信等 App 的消息';
+      $('accessDesc').textContent =
+        '果实桌面还没有「完全磁盘访问」权限，系统通知记录与信息 App 都不可读，所以来消息时不会弹窗。授权后请退出并重新打开 App。';
+      g.textContent = '去授权…'; r.style.display = '';
+    }
+  }
+
+  // 每条真实消息主动弹一次气泡（全量广播与增量推送谁先到都只弹一次）
+  function notifyOnce(m) {
+    if (!m || !m.id || !state.push) return;
+    if (READ_IDS.has(m.id) || NOTIFIED_IDS.has(m.id)) return;
+    NOTIFIED_IDS.add(m.id);
+    pushNotice(assignMessage(m), m);
+  }
+
+  // 原生壳注入全量真实消息（每 8 秒轮询 + 页面加载时补发）
+  window.applySystemMessages = function (list, meta) {
+    if (!Array.isArray(list)) return false;
+    const known = new Set(SYS_MESSAGES.map(m => m.id));
+    const firstLoad = !messageConnected;
+    messageConnected = true;
+    SYS_MESSAGES = list.slice();
+    MSG_META = meta || {};
+    READ_IDS = new Set((meta && meta.readIds) || []);
+    recomputeUnread(); renderChips(); updateMessagePanel(); syncUI();
+    // 新消息立即弹；首次加载也展示最新一条未读，之后轮询不重复打扰
+    const fresh = SYS_MESSAGES.find(m => !known.has(m.id) && !READ_IDS.has(m.id));
+    const initial = firstLoad ? SYS_MESSAGES.find(m => !READ_IDS.has(m.id)) : null;
+    if (fresh || initial) notifyOnce(fresh || initial);
+    return true;
+  };
+
+  // 新到达的真实消息：插入列表、更新角标、弹出跟随果实的气泡
+  // 原生层的全量广播常常先于增量推送到达，所以「消息已在列表里」也必须补弹一次
+  window.pushSystemMessage = function (m) {
+    if (!m || !m.id) return;
+    if (!SYS_MESSAGES.some(x => x.id === m.id)) {
+      SYS_MESSAGES.unshift(m);
+      if (SYS_MESSAGES.length > 80) SYS_MESSAGES.length = 80;
+    }
+    recomputeUnread(); renderChips(); updateMessagePanel(); syncUI();
+    notifyOnce(m);
+  };
+
+  // i < 0 时没有对应果实，气泡仍显示（挂在树冠中部），绝不静默吞掉真实消息
+  function pushNotice(i, m) {
+    if (!m || !state.push) return;
+    const a = i >= 0 ? APPS[i] : null;
+    noticeApp = i; noticeMsgId = m.id;
+    const icon = $('noticeIcon');
+    if (a && a.icon) { icon.src = a.icon; icon.style.display = ''; }
+    else { icon.removeAttribute('src'); icon.style.display = 'none'; }
+    $('noticeName').textContent = a ? a.name
+      : (canonicalAppFor(m.bundleId) || canonicalAppFor(m.appName) || m.appName || m.title || '系统通知');
+    $('noticeTime').textContent = fmtTime(m.time);
+    $('noticeText').textContent = (m.title ? m.title + '：' : '') + (m.body || '');
+    $('notice').classList.add('show');
+    noticeHideAt = performance.now() + 7000;
+    placeNotice();
+  }
+
+  // 顺序轮播「已存在的真实未读消息」，绝不生成新内容
+  // 有未读时气泡常驻（直接切到下一条，不留空档），避免消息窗口一闪而过被忽略
+  function tickNotices(now) {
+    if (!state.push) return;
+    const pool = SYS_MESSAGES.filter(m => !READ_IDS.has(m.id));
+    if (noticeMsgId !== null) {
+      if (now > noticeHideAt) {
+        if (pool.length) {
+          const m = pool[noticeCursor++ % pool.length];
+          pushNotice(assignMessage(m), m);
+        } else hideNotice();
+      } else placeNotice();
+      return;
+    }
+    if (openApp >= 0 || now < nextPushAt) return;
+    if (!pool.length) { nextPushAt = now + 3000; return; }
+    const m = pool[noticeCursor++ % pool.length];
+    pushNotice(assignMessage(m), m);
+  }
+
+  // macOS 原生壳通信：WKWebView 的 window.webkit.messageHandlers.native
+  function postNative(msg) {
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.native;
+    if (h && typeof h.postMessage === 'function') { h.postMessage(msg); return true; }
+    return false;
+  }
+
+  // 中英文应用名，供 NSWorkspace / open -a 查找本机已安装的应用
+  const MAC_ALIASES = {
+    '微信':['微信','WeChat'], 'QQ':['QQ'], '抖音':['抖音','Douyin'], '支付宝':['支付宝'],
+    '淘宝':['淘宝'], '京东':['京东'], '美团':['美团'], '高德地图':['高德地图'],
+    '哔哩哔哩':['哔哩哔哩','Bilibili'], '小红书':['小红书'], '网易云音乐':['网易云音乐','NeteaseMusic'],
+    '百度网盘':['百度网盘'], '今日头条':['今日头条'], '微博':['微博'],
+    '相机':['Photo Booth','相机'], '相册':['照片','Photos'], '日历':['日历','Calendar'],
+    '时钟':['时钟','Clock'], '天气':['天气','Weather'], '备忘录':['备忘录','Notes'],
+    '邮件':['邮件','Mail'], '电话':['FaceTime','电话'], '信息':['信息','Messages'],
+    'App Store':['App Store']
+  };
+
+  function tryNative(a) {
+    return postNative({
+      cmd: 'launch', name: a.name, scheme: a.scheme || '',
+      bundleId: a.bundleId || '', path: a.path || '',
+      aliases: a.aliases || MAC_ALIASES[a.name] || [a.name]
+    });
+  }
+
+  function nativeInfoCard(a) {
+    return `<div class="msg-card"><div class="msg-av" style="background:${a.c2}">⌘</div>` +
+      `<div class="msg-main"><div class="mh">本机应用信息<span>macOS</span></div>` +
+      `<p>Bundle ID：${esc(a.bundleId)}<br/>版本：${esc(a.version)}<br/>安装路径：${esc(a.path)}</p></div></div>`;
+  }
+
+  function launchApp(i, ox, oy, forceWindow) {
+    const a = APPS[i];
+    if (!a) return;
+    const native = tryNative(a);
+    // 打开应用即把该应用的真实消息标记为已读，状态写回原生层持久化
+    const unread = a.msgs.filter(m => !READ_IDS.has(m.id)).map(m => m.id);
+    if (unread.length) markReadLocal(unread);
+    hideNotice();
+
+    // 真实部署时，点击果实应当直接启动应用，不再弹模拟窗口挡住桌面
+    if (nativeMode && !showAppWindow && !forceWindow) {
+      showToast(native ? '正在启动「' + a.name + '」…' : '「' + a.name + '」');
+      return;
+    }
+
+    openApp = i;
+    const layer = $('applayer');
+    layer.style.setProperty('--ox', ox === undefined ? '50%' : (ox / W * 100).toFixed(1) + '%');
+    layer.style.setProperty('--oy', oy === undefined ? '72%' : (oy / H * 100).toFixed(1) + '%');
+    $('appIcon').src = a.icon;
+    $('appTitle').textContent = a.name;
+    $('appDesc').textContent = a.native ? `本机应用 · v${a.version} · ${a.bundleId}` : a.desc;
+    $('appCrumb').textContent = (a.native ? a.bundleId : a.scheme) || '';
+    $('winTitle').textContent = a.name + (a.native ? ' — 本机应用' : ' — ' + a.desc);
+    document.querySelector('.screen').classList.add('dimmed');
+    const info = a.native ? nativeInfoCard(a) : '';
+    const msgs = a.msgs.length
+      ? '<div class="sub" style="margin:2px 4px 8px">来自 macOS 的真实数据 · ' + a.msgs.length + ' 条</div>' +
+        a.msgs.map(m => `<div class="msg-card"><div class="msg-av" style="background:${a.c2}">${esc((m.title || '·').slice(0, 1))}</div>` +
+          `<div class="msg-main"><div class="mh">${esc(m.title || m.appName || '系统消息')}<span>${esc(fmtTime(m.time))}</span></div>` +
+          `<p>${esc(m.body || '')}</p></div></div>`).join('')
+      : '<div class="empty-card"><b>暂无真实消息</b>系统里没有读到该应用的消息<br/>可在偏好设置中授予权限后刷新系统消息</div>';
+    $('appContent').innerHTML = info + msgs;
+    $('appContent').scrollTop = 0;
+    $('appFoot').textContent = native
+      ? '已按 Bundle ID 真实启动本机应用 · 消息来自系统，未读数已同步'
+      : '浏览器预览不连接系统消息 · 打包成 .app 后可读取真实数据';
+    layer.classList.add('open');
+  }
+
+  function closeApp() {
+    openApp = -1;
+    $('applayer').classList.remove('open');
+    document.querySelector('.screen').classList.remove('dimmed');
+    nextPushAt = performance.now() + 2200;
+  }
+
+  const pts = new Map();
+  let gesture = null, down = null;
+  const local = e => {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  const snap = () => {
+    const [a, b] = [...pts.values()];
+    return {
+      d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+      ang: Math.atan2(b.y - a.y, b.x - a.x)
+    };
+  };
+
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, local(e));
+    down = { x: e.clientX, y: e.clientY, moved: false };
+    if (pts.size === 2) gesture = snap();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId), cur = local(e);
+    pts.set(e.pointerId, cur);
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) down.moved = true;
+    if (pts.size === 1) {
+      state.yaw += (cur.x - prev.x) * .009;
+      state.tilt = clamp(state.tilt - (cur.y - prev.y) * .0016, .02, .5);
+      syncUI();
+    } else if (pts.size === 2 && gesture) {
+      const g = snap();
+      state.s = clamp(state.s * clamp(g.d / gesture.d, .85, 1.18), .55, 2.4);
+      state.yaw += (g.ang - gesture.ang);
+      gesture = g; syncUI();
+    }
+  });
+
+  const endPointer = e => {
+    if (pts.size === 1 && down && !down.moved) {
+      const p = local(e);
+      const hit = hitList.find(h => Math.hypot(h.x - p.x, h.y - p.y) < h.r);
+      if (hit) launchApp(hit.app, p.x, p.y);
+    }
+    pts.delete(e.pointerId);
+    if (pts.size < 2) gesture = null;
+    if (pts.size === 0) down = null;
+  };
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.s = clamp(state.s * (e.deltaY < 0 ? 1.09 : 1 / 1.09), .55, 2.4);
+    syncUI();
+  }, { passive: false });
+
+  document.querySelectorAll('button[data-act]').forEach(b => b.addEventListener('click', () => {
+    switch (b.dataset.act) {
+      case 'zoomIn': state.s = clamp(state.s * 1.2, .55, 2.4); break;
+      case 'zoomOut': state.s = clamp(state.s / 1.2, .55, 2.4); break;
+      case 'rotL': state.yaw -= .38; break;
+      case 'rotR': state.yaw += .38; break;
+      case 'reset': state.s = 1; state.yaw = .35; state.tilt = .22; break;
+      case 'regrow':
+        seed = (Date.now() % 100000) + 1;
+        buildScene(); showToast('树已重新生长，果实挂上新枝头'); break;
+      case 'refresh': refreshApps(0); break;
+      case 'limitUp': refreshApps(8); break;
+      case 'limitDown': refreshApps(-8); break;
+      case 'push':
+      case 'refreshMessages':
+        if (postNative({ cmd: 'refreshMessages' })) showToast('正在读取系统真实消息…');
+        else showToast('浏览器预览：打包成 macOS App 后才能读取系统消息');
+        break;
+      case 'clearAll':
+      case 'markAllRead': markAllRead(); break;
+      case 'grantFDA':
+        if (postNative({ cmd: 'openPrivacy' })) showToast('请在「完全磁盘访问权限」中打开果实桌面，再回来刷新');
+        else showToast('需要在 macOS App 中授权');
+        break;
+      case 'grantCalendar':
+        if (postNative({ cmd: 'requestAccess' })) showToast('请在系统弹窗中允许日历与提醒事项访问');
+        else showToast('需要在 macOS App 中授权');
+        break;
+      case 'grantAccessibility':
+        if (!postNative({ cmd: 'requestAccessibility' })) showToast('需要在 macOS App 中授权辅助功能');
+        break;
+      case 'menuBarReset': window.__fruitToggleMenuBar('reset'); break;
+      case 'menuBarRefresh': window.__fruitToggleMenuBar('refresh'); break;
+      case 'dockApp':
+      case 'dockSystem':
+        if (!postNative({ cmd: 'setDockMode', mode: b.dataset.act === 'dockSystem' ? 'system' : 'app' })) {
+          DESKTOP.dockMode = b.dataset.act === 'dockSystem' ? 'system' : 'app';
+          syncDesktopControls();
+          showToast('浏览器预览：仅切换界面显示，系统 Dock 需要在 .app 中切换');
+        }
+        break;
+      case 'refreshDesktop':
+        if (postNative({ cmd: 'refreshDesktop' })) showToast('正在重新检测系统壁纸、桌面文件与程序坞…');
+        else showToast('浏览器预览不连接系统桌面数据');
+        break;
+      case 'resetIcons':
+      case 'toggleItems':
+      case 'toggleWallpaper':
+      case 'toggleWidgets':
+        window.__fruitToggleDesktop(b.dataset.act);
+        break;
+      case 'reloadPage':
+        if (postNative({ cmd: 'reloadPage' })) showToast('正在重新载入界面…');
+        else location.reload();
+        break;
+    }
+    syncUI();
+  }));
+
+  function updateDesktopSettings() {
+    DESKTOP.useWallpaper = $('wallpaperOn').checked;
+    DESKTOP.showItems = $('desktopItemsOn').checked;
+    DESKTOP.showWidgets = $('widgetsOn').checked;
+    DESKTOP.followSystem = $('followSystemOn').checked;
+    DESKTOP.dockSync = $('dockSyncOn').checked;
+    applyWallpaper(); applyWidgetVisibility(); renderDesktopItems(); rebuildDock(); syncDesktopControls();
+    persistDesktopSettings();
+    try { render(performance.now() / 1000); } catch (e) { /* 忽略 */ }
+  }
+  ['wallpaperOn', 'desktopItemsOn', 'widgetsOn', 'followSystemOn', 'dockSyncOn'].forEach(id =>
+    $(id).addEventListener('change', updateDesktopSettings));
+
+  $('scaleRange').addEventListener('input', e => { state.s = parseFloat(e.target.value); syncUI(); });
+  $('yawRange').addEventListener('input', e => { state.yaw = parseFloat(e.target.value) * Math.PI / 180; syncUI(); });
+  $('tiltRange').addEventListener('input', e => { state.tilt = parseFloat(e.target.value); syncUI(); });
+  $('auto').addEventListener('change', e => { state.auto = e.target.checked; });
+  $('inverse').addEventListener('change', e => { state.inverse = e.target.checked; syncUI(); });
+  $('petalsOn').addEventListener('change', e => { state.petals = e.target.checked; });
+  $('pushOn').addEventListener('change', e => {
+    state.push = e.target.checked;
+    if (!state.push) hideNotice(); else nextPushAt = 0;
+  });
+
+  $('showWin').addEventListener('change', e => { showAppWindow = e.target.checked; });
+  $('loginOn').addEventListener('change', e => {
+    if (!postNative({ cmd: 'setLoginItem', on: e.target.checked })) {
+      e.target.checked = false;
+      showToast('登录项只能在打包后的 macOS App 中设置');
+    }
+  });
+  $('desktopLayerOn').addEventListener('change', e => {
+    if (!postNative({ cmd: 'setDesktopLayer', on: e.target.checked })) {
+      e.target.checked = false;
+      showToast('桌面接管层只能在打包后的 macOS App 中切换');
+    }
+  });
+  $('notice').addEventListener('click', () => {
+    // 没找到果实的系统消息：点击打开偏好设置里的「系统真实消息」来源与授权状态
+    if (noticeApp < 0) { $('panel').classList.add('open'); return; }
+    const p = fruitPos[noticeApp];
+    // 点气泡打开该应用的消息窗口，能看到这条真实消息与历史记录
+    launchApp(noticeApp, p && p.x, p && p.y, true);
+  });
+  $('noticeClose').addEventListener('click', e => {
+    e.stopPropagation();
+    if (noticeMsgId) markReadLocal([noticeMsgId]);
+    hideNotice(); nextPushAt = 0;
+  });
+  $('accessGrant').addEventListener('click', e => {
+    e.stopPropagation();
+    if (accessMode === 'preview') { $('accessBar').classList.remove('show'); return; }
+    if (!postNative({ cmd: 'openPrivacy' })) showToast('请在打包后的 macOS App 中授权');
+    else showToast('在系统设置里打开「果实桌面」，然后退出并重新打开 App');
+  });
+  $('accessRefresh').addEventListener('click', e => {
+    e.stopPropagation();
+    postNative({ cmd: 'refreshMessages' });
+    showToast('正在重新检测系统权限与消息…');
+  });
+  $('appBack').addEventListener('click', closeApp);
+  $('winClose').addEventListener('click', closeApp);
+  $('prefsClose').addEventListener('click', () => $('panel').classList.remove('open'));
+  $('trash').addEventListener('click', () => showToast('废纸篓是空的'));
+
+  const menuPop = $('menuPop');
+  const closeMenu = () => menuPop.classList.remove('open');
+  const togglePrefs = () => $('panel').classList.toggle('open');
+  const regrowTree = () => { seed = (Date.now() % 100000) + 1; buildScene(); showToast('树已重新生长'); };
+  document.querySelectorAll('.menubar .mi').forEach(m => m.addEventListener('click', e => {
+    e.stopPropagation(); menuPop.classList.toggle('open');
+  }));
+  document.addEventListener('pointerdown', e => {
+    if (!menuPop.contains(e.target) && !e.target.closest('.menubar .mi')) closeMenu();
+  });
+  menuPop.querySelectorAll('button[data-cmd]').forEach(b => b.addEventListener('click', () => {
+    closeMenu();
+    switch (b.dataset.cmd) {
+      case 'prefs': togglePrefs(); break;
+      case 'regrow': regrowTree(); break;
+      case 'push':
+      case 'refreshMessages':
+        if (postNative({ cmd: 'refreshMessages' })) showToast('正在读取系统真实消息…');
+        else showToast('浏览器预览：打包成 macOS App 后才能读取系统消息');
+        break;
+      case 'clearAll': markAllRead(); break;
+      case 'desktopLayer':
+        if (!postNative({ cmd: 'setDesktopLayer', on: !desktopLayerOn }))
+          showToast('桌面接管层需要在 macOS App 中使用');
+        break;
+      case 'dockApp':
+      case 'dockSystem':
+        if (!postNative({ cmd: 'setDockMode', mode: b.dataset.cmd === 'dockSystem' ? 'system' : 'app' })) {
+          DESKTOP.dockMode = b.dataset.cmd === 'dockSystem' ? 'system' : 'app';
+          syncDesktopControls();
+        }
+        break;
+      case 'refreshDesktop':
+        if (postNative({ cmd: 'refreshDesktop' })) showToast('正在重新检测系统桌面…');
+        else showToast('浏览器预览不连接系统桌面数据');
+        break;
+      case 'toggleItems':
+      case 'toggleWallpaper':
+      case 'toggleWidgets':
+      case 'resetIcons':
+        window.__fruitToggleDesktop({
+          toggleItems: 'items', toggleWallpaper: 'wallpaper',
+          toggleWidgets: 'widgets', resetIcons: 'resetIcons'
+        }[b.dataset.cmd]);
+        break;
+      case 'menuBarTakeover': window.__fruitToggleMenuBar('takeover'); break;
+      case 'menuBarManage': window.__fruitToggleMenuBar('manage'); break;
+      case 'menuBarReset': window.__fruitToggleMenuBar('reset'); break;
+      case 'reloadPage':
+        if (postNative({ cmd: 'reloadPage' })) showToast('正在重新载入界面…');
+        else location.reload();
+        break;
+      case 'kiosk':
+        if (!postNative({ cmd: 'kiosk' })) showToast('在 .app 中可切换隐藏系统菜单栏与 Dock'); break;
+      case 'quit':
+        if (!postNative({ cmd: 'quit' })) showToast('在 .app 中 ⌘Q 会退出桌面模式'); break;
+    }
+  }));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (openApp >= 0) closeApp();
+      $('panel').classList.remove('open');
+      closeMenu();
+      return;
+    }
+    // 原生 .app 里所有快捷键都由 AppKit 的本地键盘监视器统一处理；
+    // 网页若再处理一次会「触发两遍」（例如打开偏好设置后立刻又关掉）。
+    // 浏览器预览没有原生壳，才由网页自己处理。
+    if (IN_NATIVE) return;
+    const meta = e.metaKey || e.ctrlKey;
+    if (!meta) return;
+    const k = e.key.toLowerCase();
+    if (k === ',') { e.preventDefault(); togglePrefs(); }
+    else if (k === 'q') {
+      e.preventDefault(); showToast('在 .app 中 ⌘Q 会退出桌面模式');
+    } else if (k === 'r') { e.preventDefault(); regrowTree(); }
+    else if (k === 'f' && e.altKey) { e.preventDefault(); showToast('在 .app 中 ⌘⌥F 切换桌面替换模式'); }
+    else if (k === 'b' && e.altKey) {
+      e.preventDefault();
+      DESKTOP.dockMode = DESKTOP.dockMode === 'system' ? 'app' : 'system';
+      syncDesktopControls();
+    } else if (e.altKey && /^Digit[0-3]$/.test(e.code)) {
+      e.preventDefault();
+      window.__fruitToggleDesktop({ Digit1: 'items', Digit2: 'wallpaper',
+        Digit3: 'widgets', Digit0: 'resetIcons' }[e.code]);
+    }
+  });
+
+  // ---------- 桌面空白处右键：显隐与图标复位 ----------
+  const ctxMenu = $('ctxMenu');
+  const closeCtx = () => ctxMenu && ctxMenu.classList.remove('open');
+  document.addEventListener('contextmenu', e => {
+    if (!ctxMenu || (e.target instanceof Element && e.target.closest('.panel'))) return;
+    e.preventDefault();
+    ctxMenu.style.left = clamp(e.clientX, 6, Math.max(6, innerWidth - 244)) + 'px';
+    ctxMenu.style.top = clamp(e.clientY, 6, Math.max(6, innerHeight - 260)) + 'px';
+    ctxMenu.classList.add('open');
+  });
+  document.addEventListener('pointerdown', e => {
+    if (ctxMenu && ctxMenu.classList.contains('open') && !ctxMenu.contains(e.target)) closeCtx();
+  }, true);
+  if (ctxMenu) ctxMenu.querySelectorAll('button[data-ctx]').forEach(b =>
+    b.addEventListener('click', () => { closeCtx(); window.__fruitToggleDesktop(b.dataset.ctx); }));
+
+  // ---------- 桌面图标自由拖拽（全局监听，拖出图标范围也不会断） ----------
+  document.addEventListener('pointermove', e => {
+    if (!itemDrag || itemDrag.id !== e.pointerId) return;
+    const dx = e.clientX - itemDrag.sx, dy = e.clientY - itemDrag.sy;
+    if (!itemDrag.moved && Math.hypot(dx, dy) < 5) return;
+    if (!itemDrag.moved) { itemDrag.moved = true; itemDrag.b.classList.add('dragging'); }
+    moveDesktopItem(itemDrag.b, itemDrag.ox + dx, itemDrag.oy + dy);
+  });
+  document.addEventListener('pointerup', e => {
+    if (!itemDrag || itemDrag.id !== e.pointerId) return;
+    const d = itemDrag; itemDrag = null;
+    d.b.classList.remove('dragging');
+    if (!d.moved) return;                 // 未拖动 → 交给 click 打开真实文件
+    d.b.dataset.dragged = '1';           // 吞掉拖拽结束后那一次 click
+    setTimeout(() => { delete d.b.dataset.dragged; }, 400);
+    const key = d.b.dataset.key;
+    if (key && d.b.isConnected && W > 0 && H > 0) {
+      DESKTOP.positions[key] = {
+        x: +(d.b.offsetLeft / Math.max(1, W)).toFixed(5),
+        y: +(d.b.offsetTop / Math.max(1, H)).toFixed(5)
+      };
+      saveIconLayout(); syncDesktopControls();
+      showToast('图标位置已保存 · ⌘⌥0 或偏好设置可恢复默认排列');
+    }
+  });
+  document.addEventListener('pointercancel', () => {
+    if (itemDrag) { itemDrag.b.classList.remove('dragging'); itemDrag = null; }
+  });
+
+  function tickClock() {
+    const d = new Date();
+    const wk = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+    const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    clockTextCache = `${d.getMonth() + 1}月${d.getDate()}日 ${wk} ${hm}`;
+    // 时钟本身也是可管理 / 可排序的系统状态项，由真实本机时间驱动
+    document.querySelectorAll('#menuExtras .menu-extra[data-id="clock"] .lbl').forEach(n => {
+      n.textContent = clockTextCache;
+    });
+    // 桌面小组件显示系统真实日期与时间，不再编造天气数字
+    const wd = $('widgetDate'), wt = $('widgetTime'), wn = $('widgetNote');
+    if (wd) wd.textContent = `${d.getMonth() + 1}月${d.getDate()}日 · ${wk}`;
+    if (wt) wt.textContent = hm;
+    if (wn) wn.textContent = '本机时间 · 与系统时钟实时同步';
+  }
+  tickClock();
+  setInterval(tickClock, 15000);
+
+  // ---------- 原生 macOS 壳 → 网页：注入本机真实应用 ----------
+  // list: [{ name, bundleName, bundleId, path, version, icon(dataURL) }]
+  window.applyNativeApps = function (list, total, limit) {
+    if (!Array.isArray(list) || !list.length) return false;
+    nativeMode = true;
+    scannedTotal = total || list.length;
+    appLimit = limit || list.length;
+    showAppWindow = false;
+    $('showWin').checked = false;
+
+    const load = src => new Promise(res => {
+      if (!src) return res(null);
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = src;
+    });
+
+    Promise.all(list.map(it => load(it.icon))).then(images => {
+      APPS = list.map((it, i) => {
+        const key = (it.name + ' ' + (it.bundleName || '') + ' ' + (it.path || '')).toLowerCase();
+        const demo = DEMO_APPS.find(d =>
+          [d.name, ...(MAC_ALIASES[d.name] || [])].some(n => key.indexOf(String(n).toLowerCase()) >= 0));
+        return {
+          name: it.name, bundleName: it.bundleName || '', bundleId: it.bundleId,
+          path: it.path, version: it.version || '—', icon: it.icon,
+          nativeImage: images[i], native: true, art: null,
+          c1: demo ? demo.c1 : '#dfe9d6', c2: demo ? demo.c2 : '#6f9a63',
+          scheme: demo ? demo.scheme : '', desc: demo ? demo.desc : 'macOS 本机应用',
+          aliases: [it.name, it.bundleName, it.path].filter(Boolean),
+          msgs: [], unread: 0
+        };
+      });
+      APP_INDEX = Object.fromEntries(APPS.map((a, i) => [a.name, i]));
+      // 应用清单通常晚于首轮消息注入：旧的归属索引指向 demo 应用，必须清掉重算
+      SYS_MESSAGES.forEach(m => { delete m._i; delete m._k; });
+      recomputeUnread();
+      buildSprites();
+      buildScene();
+      // 注入真实应用后立即补一帧，窗口在后台时不等被暂停的动画循环
+      try { render(performance.now() / 1000); } catch (e) { /* 忽略 */ }
+      renderChips();
+      updateMessagePanel();
+      rebuildDock();
+      syncUI();
+      // 正在显示的气泡不关掉，重新归属到新注入的真实应用果实上
+      if (noticeMsgId !== null) {
+        const m = SYS_MESSAGES.find(x => x.id === noticeMsgId);
+        if (m) pushNotice(assignMessage(m), m); else hideNotice();
+      } else nextPushAt = performance.now() + 1800;
+      showToast(`已加载 ${APPS.length} 个本机应用（共扫描 ${scannedTotal} 个）`);
+      if (window.console) console.log(`[FruitDesktop] ${APPS.length} native apps applied`);
+    });
+    return true;
+  };
+
+  // 自测探针：直接读 canvas 像素，判断 3D 场景是否真的被绘制（截图合成可能漏掉 canvas）
+  function canvasProbe() {
+    const c = document.getElementById('scene');
+    if (!c || !c.width || !c.height) return { width: 0, height: 0, drawn: false };
+    const g = c.getContext('2d');
+    let data;
+    try { data = g.getImageData(0, 0, c.width, c.height).data; }
+    catch (e) { return { width: c.width, height: c.height, error: String(e) }; }
+    let total = 0, green = 0, brown = 0, vivid = 0, dark = 0;
+    for (let i = 0; i < data.length; i += 4 * 32) {
+      const r = data[i], gg = data[i + 1], b = data[i + 2];
+      total++;
+      if (gg > r * 1.12 && gg > b * 1.08 && gg > 55) green++;
+      if (r > gg * 1.18 && gg > b * 1.15 && r > 55) brown++;
+      if (Math.max(r, gg, b) - Math.min(r, gg, b) > 75) vivid++;
+      if (r + gg + b < 180) dark++;
+    }
+    return {
+      width: c.width, height: c.height, total, green, brown, vivid, dark,
+      greenPct: +(green * 100 / total).toFixed(2),
+      drawn: green + brown + dark > total * .01
+    };
+  }
+
+  // 布局探针：逐帧对比果实屏幕坐标，用来验证旋转时是否仍在跳动
+  window.__fruitLayoutProbe = () => fruits.filter(f => f._vis).map(f => ({
+    app: f.app, name: f.name,
+    x: +f._x.toFixed(2), y: +f._y.toFixed(2), r: +f._r.toFixed(2),
+    ox: +f._ox.toFixed(2), oy: +f._oy.toFixed(2),
+    dx: +(isFinite(f._dx) ? f._dx : f._x - f._ox).toFixed(2),
+    dy: +(isFinite(f._dy) ? f._dy : f._y - f._oy).toFixed(2),
+    depth: +f._depth.toFixed(3)
+  }));
+
+  window.__fruitDiagnostics = () => ({
+    apps: APPS.length, nativeMode, appSource: $('appSource').textContent,
+    fruits: fruits.length, chips: document.querySelectorAll('#chips .chip').length,
+    dockIcons: document.querySelectorAll('#dock button img').length,
+    canvas: canvasProbe(),
+    renderError: window.__renderError || null, frames: window.__frameCount || 0,
+    desktopLayer: desktopLayerOn, loginItem: loginItemStatus,
+    desktop: {
+      wallpaper: !!(DESKTOP.useWallpaper && DESKTOP.wallpaper),
+      wallpaperReady: !!DESKTOP.wallpaperReady,
+      wallpaperImgComplete: !!($('wallpaperImg') && $('wallpaperImg').complete && $('wallpaperImg').naturalWidth > 0),
+      wallpaperFit: (DESKTOP.useWallpaper && DESKTOP.wallpaperInfo && DESKTOP.wallpaperInfo.fit) || '',
+      wallpaperPath: (DESKTOP.wallpaperInfo && DESKTOP.wallpaperInfo.path) || '',
+      useWallpaper: DESKTOP.useWallpaper, showItems: DESKTOP.showItems,
+      showWidgets: DESKTOP.showWidgets, followSystem: DESKTOP.followSystem,
+      widgetVisible: widgetVisible(), itemsVisible: itemsVisible(),
+      widgetHiddenByCss: document.body.classList.contains('hide-widgets'),
+      itemsHiddenByCss: !!($('desktopIcons') && $('desktopIcons').classList.contains('off')),
+      visibility: DESKTOP.visibility,
+      widgetText: ($('widgetDate') ? $('widgetDate').textContent : '') + ' / ' +
+                  ($('widgetTime') ? $('widgetTime').textContent : ''),
+      bodyClass: document.body.className,
+      items: DESKTOP.items.length,
+      itemButtons: document.querySelectorAll('#desktopIcons .ditem').length,
+      customPositions: Object.keys(DESKTOP.positions).length,
+      positions: DESKTOP.positions,
+      firstItem: (() => {
+        const b = document.querySelector('#desktopIcons .ditem');
+        return b ? { key: b.dataset.key, left: b.offsetLeft, top: b.offsetTop } : null;
+      })(),
+      access: DESKTOP.access
+    },
+    dock: {
+      mode: DESKTOP.dockMode, sync: DESKTOP.dockSync,
+      systemApps: DESKTOP.dock.length, source: DESKTOP.dockMeta.source || '',
+      hiddenByMode: document.body.classList.contains('dock-system'),
+      names: DESKTOP.dock.slice(0, 6).map(d => d.name)
+    },
+    menuBar: window.__fruitMenuBarProbe(),
+    messages: {
+      connected: messageConnected, total: SYS_MESSAGES.length,
+      unread: SYS_MESSAGES.filter(m => !READ_IDS.has(m.id)).length,
+      fda: (MSG_META && MSG_META.fda) || '',
+      sources: (MSG_META && MSG_META.sources) || {},
+      sample: SYS_MESSAGES.slice(0, 3).map(m => ({
+        id: m.id, source: m.source, title: m.title,
+        bundleId: m.bundleId || '', appName: m.appName || '', appIndex: assignMessage(m)
+      }))
+    },
+    notice: {
+      visible: $('notice').classList.contains('show'), app: noticeApp,
+      name: $('noticeName').textContent, text: $('noticeText').textContent, msgId: noticeMsgId
+    },
+    access: {
+      mode: accessMode, visible: $('accessBar').classList.contains('show'),
+      title: $('accessTitle').textContent, desc: $('accessDesc').textContent
+    },
+    appList: APPS.map((a, i) => ({ i, name: a.name, bundleId: a.bundleId || '', unread: a.unread })),
+    first: APPS.slice(0, 8).map(a => ({ name: a.name, bundleId: a.bundleId || '', realIcon: !!a.nativeImage }))
+  });
+
+  // 原生 macOS 壳 evaluateJavaScript 回调
+  window.__fruitPrefs = () => togglePrefs();
+  window.__fruitRefresh = () => refreshApps(0);
+  window.__fruitRegrow = () => { seed = (Date.now() % 100000) + 1; buildScene(); showToast('树已重新生长'); };
+  window.__fruitKiosk = on => showToast(on
+    ? (MENUBAR.takeover ? '桌面替换模式：已隐藏系统菜单栏与 Dock'
+                        : '桌面替换模式：已隐藏 Dock · 系统菜单栏保留')
+    : '普通窗口模式：系统菜单栏与 Dock 已恢复');
+  window.__fruitLaunchOK = (name, method) => showToast(`已启动「${name}」· ${method}`);
+  window.__fruitLaunchFailed = name => showToast(`未能启动「${name}」· 请检查应用是否已安装`);
+
+  // 程序坞模式切换：app = 软件自带程序坞；system = 系统程序坞
+  let firstDockModeCall = true;
+  window.__fruitDockMode = (mode, meta) => {
+    DESKTOP.dockMode = mode === 'system' ? 'system' : 'app';
+    if (meta && meta.dockSync !== undefined) DESKTOP.dockSync = !!meta.dockSync;
+    syncDesktopControls();
+    if (firstDockModeCall) { firstDockModeCall = false; return; }
+    showToast(DESKTOP.dockMode === 'system'
+      ? '已显示系统程序坞 · 内置程序坞已隐藏'
+      : '已显示果实桌面自带程序坞（自动同步系统 Dock）');
+  };
+
+  // 原生看门狗心跳：页面未加载 / 渲染抛错 / 内容进程被回收时由原生层重载
+  window.__fruitHeartbeat = () => ({
+    ok: !!(sceneReady && canvas && canvas.width > 1 && !window.__renderError),
+    frames: window.__frameCount || 0,
+    renderError: window.__renderError || null,
+    canvasDrawn: canvasProbe().drawn,
+    wallpaper: !!DESKTOP.wallpaper,
+    wallpaperReady: !!DESKTOP.wallpaperReady,
+    desktopItems: DESKTOP.items.length,
+    itemsVisible: itemsVisible(), widgetVisible: widgetVisible(),
+    customPositions: Object.keys(DESKTOP.positions).length,
+    dockApps: DESKTOP.dock.length,
+    dockMode: DESKTOP.dockMode,
+    menuBarItems: MENUBAR.items.length,
+    menuBarVisible: MENUBAR.items.filter(menuBarVisible).length,
+    menuBarTakeover: MENUBAR.takeover,
+    menuBarSource: MENUBAR.source,
+    ready: document.readyState
+  });
+  window.__fruitWake = () => {
+    // 后台窗口 rAF 被暂停 / 休眠唤醒后强制补一帧，避免整块画布空白
+    try { render(performance.now() / 1000); window.__frameCount = (window.__frameCount || 0) + 1; return true; }
+    catch (err) { window.__renderError = String((err && err.stack) || err); return false; }
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) window.__fruitWake(); });
+  window.addEventListener('pageshow', () => window.__fruitWake());
+  window.addEventListener('focus', () => window.__fruitWake());
+
+  const LOGIN_TEXT = {
+    enabled: '已开启', disabled: '已关闭', 'not-found': '需从「应用程序」中启动本 App 才能注册',
+    'requires-approval': '需在系统设置 → 登录项中允许', unsupported: '系统版本不支持', unknown: '未知'
+  };
+  function updateTakeoverState() {
+    const el = $('takeoverState');
+    if (el) el.textContent = `当前模式：${desktopLayerOn ? '桌面接管层（不遮挡应用窗口）' : '全屏桌面替换'}` +
+      ` · 登录项：${LOGIN_TEXT[loginItemStatus] || loginItemStatus}`;
+  }
+
+  let firstLayerCall = true;
+  window.__fruitDesktopLayer = (on, meta) => {
+    desktopLayerOn = !!on;
+    $('desktopLayerOn').checked = desktopLayerOn;
+    if (meta && meta.loginItem) loginItemStatus = meta.loginItem;
+    $('loginOn').checked = loginItemStatus === 'enabled';
+    updateTakeoverState();
+    if (firstLayerCall) { firstLayerCall = false; return; }
+    showToast(desktopLayerOn
+      ? '桌面接管层已开启：果实桌面在应用窗口之下'
+      : '已切回全屏桌面替换模式');
+  };
+  window.__fruitLoginItem = st => {
+    loginItemStatus = st || 'unknown';
+    $('loginOn').checked = st === 'enabled';
+    updateTakeoverState();
+    if (String(st).indexOf('error') === 0) showToast('登录项设置失败：' + String(st).slice(7));
+    else showToast(st === 'enabled' ? '已设置登录时自动启动 · 开机接管桌面'
+      : st === 'disabled' ? '已取消登录时自动启动'
+      : `登录项：${LOGIN_TEXT[st] || st}`);
+  };
+  window.__fruitAccessResult = ok => {
+    showToast(ok ? '日历与提醒授权成功，正在读取真实数据…' : '未获得日历权限，可在系统设置中允许');
+    postNative({ cmd: 'refreshMessages' });
+  };
+
+  let prevMs = 0, lastUI = 0;
+  function loop(ms) {
+    window.__frameCount = (window.__frameCount || 0) + 1;
+    const dt = Math.min(.05, (ms - prevMs) / 1000); prevMs = ms;
+    if (state.auto) state.yaw += dt * .16;
+    try { render(ms / 1000); }
+    catch (err) {
+      window.__renderError = String((err && err.stack) || err);
+      if (window.console) console.error('render:', err);
+    }
+    tickNotices(ms);
+    if (ms - lastUI > 130) { syncUI(); lastUI = ms; }
+    requestAnimationFrame(loop);
+  }
+
+  loadLocalDesktopPrefs();
+  resize();
+  buildSprites();
+  rebuildDock();
+  buildScene();
+  sceneReady = true;
+  renderChips();
+  updateAppSource();
+  updateMessagePanel();
+  updateTakeoverState();
+  syncDesktopControls();
+  applyWidgetVisibility();
+  applyWallpaper();
+  renderDesktopItems();
+  syncUI();
+  if (IN_NATIVE) { showAppWindow = false; $('showWin').checked = false; }
+  // 只在尺寸真变化时重置画布，避免 ResizeObserver 的首次回调把首帧清空
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    const r = canvas.getBoundingClientRect();
+    if (Math.abs(r.width - W) > .5 || Math.abs(r.height - H) > .5) resize();
+  }).observe(canvas);
+  else window.addEventListener('resize', resize);
+  // 首帧同步绘制：WKWebView 在窗口不可见 / 后台时会暂停 requestAnimationFrame，
+  // 只依赖动画循环会让桌面启动那一刻出现黑屏，自测也抓不到画面。
+  try { render(performance.now() / 1000); window.__frameCount = (window.__frameCount || 0) + 1; }
+  catch (err) { window.__renderError = String((err && err.stack) || err); }
+  requestAnimationFrame(loop);
+
+  // 便于演示 / 截图：?app=0 或 ?app=微信 可直接展开某个应用
+  const demoApp = new URLSearchParams(location.search).get('app');
+  if (demoApp !== null) {
+    const di = /^\d+$/.test(demoApp) ? +demoApp : APP_INDEX[demoApp];
+    if (di !== undefined && APPS[di]) setTimeout(() => {
+      $('applayer').style.transition = 'none';
+      launchApp(di, undefined, undefined, true);
+    }, 1200);
+  }
+  // ?prefs=1 直接展开偏好设置，便于演示与截图
+  if (new URLSearchParams(location.search).get('prefs') === '1') togglePrefs();
+})();
+</script>
+</body>
+</html>
