@@ -49,12 +49,17 @@ shoot_shots() {
   else
     echo "  × desktop 失败"
   fi
-  # 树的特写
-  if shot "$PWD/$TMP/tree.png" 28; then
-    magick "$TMP/tree.png" -resize 1200x -quality 88 "$OUT/tree.jpg"
+  # 树的特写：取自帧序列（只有壁纸 + 树，不含桌面文件名，比整界面截图更干净）
+  local frame
+  frame=$(ls "$TMP/frames"/frame-*.png 2>/dev/null | sed -n '16p')
+  if [ -z "$frame" ]; then
+    frame=$(ls "$TMP/frames"/frame-*.png 2>/dev/null | head -1)
+  fi
+  if [ -n "$frame" ]; then
+    magick "$frame" -crop 760x600+230+90 +repage -resize 1100x -quality 90 "$OUT/tree.jpg"
     echo "  ✓ tree.jpg"
   else
-    echo "  × tree 失败"
+    echo "  × tree 失败（需要先录帧：./docs/shoot.sh frames）"
   fi
 }
 
@@ -84,7 +89,8 @@ case "$MODE" in
   shots)  shoot_shots ;;
   frames) shoot_frames ;;
   gif)    make_gif ;;
-  all)    shoot_shots; shoot_frames; make_gif ;;
+  # 顺序：先录帧（tree.jpg 依赖帧），再出图，最后合成 GIF
+  all)    shoot_frames; shoot_shots; make_gif ;;
   *)      echo "× 未知参数：$MODE"; exit 1 ;;
 esac
 
