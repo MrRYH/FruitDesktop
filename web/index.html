@@ -3127,6 +3127,63 @@
     : '普通窗口模式：系统菜单栏与 Dock 已恢复');
   window.__fruitLaunchOK = (name, method) => showToast(`已启动「${name}」· ${method}`);
   window.__fruitLaunchFailed = name => showToast(`未能启动「${name}」· 请检查应用是否已安装`);
+  // 自动旋转视角（录制动图用）
+  window.__fruitAuto = on => { state.auto = !!on; return state.auto; };
+  const captureCache = new Map();   // SVG foreignObject 解码缓存
+  // 导出当前画面（壁纸 + 树 + 图标层合成为一张 PNG dataURL）
+  // WKWebView 的 takeSnapshot 在窗口不可见时会返回缓存，这里改由前端主动合成，保证每帧都是新画面
+  window.__fruitCapture = (w, h, yaw) => {
+    try {
+      if (typeof yaw === 'number') { state.yaw = yaw; }
+      render(performance.now() / 1000);
+      const W2 = w || 1200, H2 = h || Math.round(W2 * H / W);
+      const out = document.createElement('canvas');
+      out.width = W2; out.height = H2;
+      const g = out.getContext('2d');
+      // 1) 壁纸
+      const wimg = document.getElementById('wallpaperImg');
+      const wallOn = DESKTOP.useWallpaper && !!DESKTOP.wallpaper && wimg && wimg.complete && wimg.naturalWidth > 0;
+      if (wallOn) {
+        const fit = (DESKTOP.wallpaperInfo && DESKTOP.wallpaperInfo.fit) || 'cover';
+        const iw = wimg.naturalWidth, ih = wimg.naturalHeight;
+        if (fit === 'fill') { g.drawImage(wimg, 0, 0, W2, H2); }
+        else if (fit === 'center') { g.drawImage(wimg, (W2 - iw) / 2, (H2 - ih) / 2, iw, ih); }
+        else {
+          const s = Math.max(W2 / iw, H2 / ih);
+          const dw = iw * s, dh = ih * s;
+          g.drawImage(wimg, (W2 - dw) / 2, (H2 - dh) / 2, dw, dh);
+        }
+      } else {
+        g.fillStyle = '#cfe3f5'; g.fillRect(0, 0, W2, H2);
+      }
+      // 2) 树与场景（canvas 本身透明，直接叠加）
+      g.drawImage(canvas, 0, 0, W2, H2);
+      // 3) 桌面图标与角标层（DOM 元素无法直接 drawImage，用 SVG foreignObject 序列化后再绘制）
+      const deskBox = document.getElementById('desktopIcons');
+      const widgets = document.getElementById('widgets');
+      [deskBox, widgets].forEach(el => {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const sx = W2 / window.innerWidth, sy = H2 / window.innerHeight;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${r.width}" height="${r.height}">` +
+                   `<foreignObject width="100%" height="100%">` +
+                   `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${r.width}px;height:${r.height}px;overflow:hidden">` +
+                   el.innerHTML + `</div></foreignObject></svg>`;
+        const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        const cached = captureCache.get(url);
+        if (cached) {
+          g.drawImage(cached, r.left * sx, r.top * sy, r.width * sx, r.height * sy);
+        } else {
+          // 首次遇到先解码并缓存，下一帧即可正常绘制
+          const im = new Image();
+          im.onload = () => { captureCache.set(url, im); };
+          im.src = url;
+        }
+      });
+      return out.toDataURL('image/png');
+    } catch (e) { return null; }
+  };
 
   // 程序坞模式切换：app = 软件自带程序坞；system = 系统程序坞
   let firstDockModeCall = true;

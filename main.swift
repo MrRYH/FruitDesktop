@@ -28,6 +28,10 @@ struct Flags {
     let launchBundle: String?
     let limit: Int
     let probeMessages: Bool
+    /// 动图录制：--record=<目录> --frames=<数量> --fps=<帧率>
+    let recordDir: String?
+    let recordFrames: Int
+    let recordFps: Int
 
     static func parse() -> Flags {
         let args: [String] = Array(CommandLine.arguments.dropFirst())
@@ -37,15 +41,19 @@ struct Flags {
             }
             return nil
         }
+        let recordDir = value("--record")
         return Flags(
             selfTest: args.contains("--self-test"),
-            windowed: args.contains("--windowed") || args.contains("--self-test"),
+            windowed: args.contains("--windowed") || args.contains("--self-test") || recordDir != nil,
             snapshot: value("--snapshot"),
             report: value("--report"),
             web: value("--web"),
             launchBundle: value("--launch"),
             limit: max(8, min(48, Int(value("--limit") ?? "28") ?? 28)),
-            probeMessages: args.contains("--messages")
+            probeMessages: args.contains("--messages"),
+            recordDir: recordDir,
+            recordFrames: max(4, min(240, Int(value("--frames") ?? "36") ?? 36)),
+            recordFps: max(6, min(30, Int(value("--fps") ?? "12") ?? 12))
         )
     }
 }
@@ -814,9 +822,73 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
                 web.evaluateJavaScript(script) { _, error in
                     if let error = error { print("× 注入失败: \(error.localizedDescription)") }
                     if self.flags.selfTest { self.finishSelfTestSoon(web) }
+                    if self.flags.recordDir != nil { self.startRecording(web) }
                 }
             }
         }
+    }
+
+    // MARK: - 动图录制（--record=<目录>）
+
+    private var recordIndex = 0
+
+    /// 开启自动旋转视角，按固定间隔抓帧，用于生成 README 里的动图
+    private func startRecording(_ web: WKWebView) {
+        guard flags.recordDir != nil, recordIndex == 0 else { return }
+        let dir = flags.recordDir!
+        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        web.evaluateJavaScript("window.__fruitAuto && window.__fruitAuto(false)")
+        print("› 开始录制动图：\(dir)（\(flags.recordFrames) 帧 @ \(flags.recordFps)fps）")
+        recordNextFrame(web, dir: dir)
+    }
+
+    /// 录制帧：优先用前端合成（canvas + 壁纸），失败则退回窗口视图截图
+    private func recordNextFrame(_ web: WKWebView, dir: String) {
+        let index = recordIndex + 1
+        let path = String(format: "%@/frame-%03d.png", dir, index)
+        let yaw = Double(index) * 0.045
+        let script = String(format: "window.__fruitCapture ? window.__fruitCapture(1200, 770, %.4f) : null", yaw)
+        web.evaluateJavaScript(script) { [weak self] value, error in
+            guard let self = self else { return }
+            var written = false
+            if let dataURL = value as? String,
+               let comma = dataURL.firstIndex(of: ","),
+               let data = Data(base64Encoded: String(dataURL[dataURL.index(after: comma)...])),
+               let png = NSBitmapImageRep(data: data)?.representation(using: .png, properties: [:]) {
+                try? png.write(to: URL(fileURLWithPath: path))
+                written = true
+            }
+            if !written {
+                // 前端合成不可用时，抓窗口视图（含全部 DOM 层）
+                if let png = self.snapshotWindowView() {
+                    try? png.write(to: URL(fileURLWithPath: path))
+                    written = true
+                }
+            }
+            if !written {
+                print("× 第 \(index) 帧导出失败: \(error?.localizedDescription ?? "no data")")
+            }
+            self.recordIndex = index
+            if index >= self.flags.recordFrames {
+                print("✓ 录制完成：\(index) 帧 → \(dir)")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { NSApp.terminate(nil) }
+                return
+            }
+            let delay = 1.0 / Double(self.flags.recordFps)
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                self.recordNextFrame(web, dir: dir)
+            }
+        }
+    }
+
+    /// 用窗口内容视图生成 PNG，包含 WebView 之外的 DOM 图标层
+    private func snapshotWindowView() -> Data? {
+        guard let win = windows.first(where: { $0.isVisible }) ?? windows.first else { return nil }
+        let view = win.contentView
+        guard let view = view, view.bounds.width > 1, view.bounds.height > 1 else { return nil }
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        return rep.representation(using: .png, properties: [:])
     }
 
     // MARK: - 网页 → 原生
