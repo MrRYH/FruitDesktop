@@ -2,6 +2,22 @@
 
 FruitDesktop is a native macOS desktop interface that renders installed applications as interactive fruits on a 3D tree. It scans this Mac at runtime; the app list and icons are not hard-coded.
 
+## Download and install
+
+Prebuilt beta builds are published on the [Releases](https://github.com/MrRYH/FruitDesktop/releases) page. The latest is `0.0.1-beta`:
+
+1. Download `FruitDesktop-0.0.1-beta-macOS-universal.zip` (universal, Apple Silicon + Intel).
+2. Unzip it and drag `FruitDesktop.app` into `/Applications`.
+3. The build is ad-hoc signed but not notarized, so on first launch use right-click → **Open**, or run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/FruitDesktop.app
+```
+
+4. Grant the macOS permissions the app asks for (Desktop, Pictures, Calendars, Reminders, Messages). The tree works without them; those sources are simply left empty.
+
+Quit with ⌘Q, which restores the system menu bar and Dock.
+
 ## Requirements
 
 - macOS 12.0 or later
